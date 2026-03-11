@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerShell SysAdmin Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #0f1117;
+    --bg3: #161b22;
+    --bg4: #1c2333;
+    --border: #21262d;
+    --border2: #30363d;
+    --green: #3fb950;
+    --green2: #56d364;
+    --cyan: #39d0d8;
+    --blue: #58a6ff;
+    --yellow: #e3b341;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --text: #c9d1d9;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --accent: #3fb950;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--green);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--bg);
+  }
+
+  .logo-text {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+
+  .logo-text span { color: var(--green); }
+
+  #global-search {
+    flex: 1;
+    max-width: 480px;
+    position: relative;
+  }
+
+  #global-search input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 7px 12px 7px 36px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #global-search input:focus { border-color: var(--green); }
+
+  #global-search .search-icon {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  .tab-switcher {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .tab-btn {
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--green);
+    color: var(--bg);
+    border-color: var(--green);
+  }
+
+  .tab-btn:not(.active):hover {
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  #main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 12px 0;
+  }
+
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-track { background: transparent; }
+  #sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .sidebar-section { margin-bottom: 4px; }
+
+  .sidebar-label {
+    padding: 4px 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 600;
+  }
+
+  .cat-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 16px;
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .cat-btn:hover { background: var(--bg3); color: var(--text); }
+  .cat-btn.active { background: var(--bg3); color: var(--green); border-left-color: var(--green); }
+  .cat-btn .cat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .cat-btn .count { margin-left: auto; font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── CONTENT AREA ── */
+  #content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view { display: none; flex: 1; overflow: hidden; }
+  .view.active { display: flex; }
+
+  /* ── COMMANDS VIEW ── */
+  #commands-view {
+    flex-direction: row;
+  }
+
+  #cmd-list {
+    width: 340px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  #cmd-list::-webkit-scrollbar { width: 4px; }
+  #cmd-list::-webkit-scrollbar-track { background: transparent; }
+  #cmd-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .cmd-item {
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .cmd-item:hover { background: var(--bg3); border-color: var(--border2); }
+
+  .cmd-item.active {
+    background: var(--bg4);
+    border-color: var(--green);
+  }
+
+  .cmd-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--cyan);
+    margin-bottom: 3px;
+  }
+
+  .cmd-short {
+    font-size: 12px;
+    color: var(--text3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  .cmd-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  /* ── CMD DETAIL ── */
+  #cmd-detail {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+  }
+
+  #cmd-detail::-webkit-scrollbar { width: 6px; }
+  #cmd-detail::-webkit-scrollbar-track { background: transparent; }
+  #cmd-detail::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  .detail-header {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+
+  .detail-desc {
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .detail-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 700;
+    margin: 22px 0 10px;
+  }
+
+  .syntax-box {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--green2);
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.6;
+  }
+
+  .params-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .params-table th {
+    text-align: left;
+    padding: 8px 12px;
+    color: var(--text3);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .params-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .params-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--yellow);
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .params-table td:nth-child(2) {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--purple);
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .params-table td:last-child { color: var(--text2); }
+
+  .examples-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .example-block {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .example-label {
+    padding: 6px 12px;
+    background: var(--bg4);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  .example-code {
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--green2);
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.7;
+  }
+
+  .copy-btn {
+    float: right;
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: -2px;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { border-color: var(--green); color: var(--green); }
+
+  .empty-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text3);
+    gap: 12px;
+  }
+
+  .empty-detail .ps-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 48px;
+    color: var(--border2);
+    line-height: 1;
+  }
+
+  /* ── TASKS VIEW ── */
+  #tasks-view {
+    flex-direction: row;
+  }
+
+  #tasks-list {
+    width: 280px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 12px 8px;
+  }
+
+  .task-group-label {
+    padding: 6px 10px 4px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 700;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .task-item:hover { background: var(--bg3); border-color: var(--border2); }
+  .task-item.active { background: var(--bg4); border-color: var(--blue); }
+
+  .task-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .task-info .task-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .task-info .task-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .diff-badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    align-self: flex-start;
+    margin-top: 3px;
+  }
+
+  /* ── TUTORIAL ── */
+  #tutorial-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 36px;
+  }
+
+  #tutorial-panel::-webkit-scrollbar { width: 6px; }
+  #tutorial-panel::-webkit-scrollbar-track { background: transparent; }
+  #tutorial-panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  .tut-header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tut-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tut-title .tut-icon { font-size: 28px; }
+
+  .tut-desc {
+    font-size: 15px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .tut-meta {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  .tut-meta span { display: flex; align-items: center; gap: 5px; }
+
+  .step-container { display: flex; flex-direction: column; gap: 2px; }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    position: relative;
+  }
+
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg4);
+    border: 2px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text2);
+    flex-shrink: 0;
+    transition: all 0.3s;
+    z-index: 1;
+  }
+
+  .step.completed .step-num {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--bg);
+  }
+
+  .step-line {
+    flex: 1;
+    width: 2px;
+    background: var(--border);
+    margin: 4px 0;
+    min-height: 20px;
+  }
+
+  .step-body {
+    flex: 1;
+    padding: 0 0 24px;
+  }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    margin-top: 4px;
+  }
+
+  .step-desc {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .step-code {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .step-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: var(--bg4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .step-code pre {
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--green2);
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.7;
+  }
+
+  .step-note {
+    background: rgba(88, 166, 255, 0.08);
+    border: 1px solid rgba(88, 166, 255, 0.2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--blue);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .step-warning {
+    background: rgba(210, 153, 34, 0.1);
+    border: 1px solid rgba(210, 153, 34, 0.3);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--yellow);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .step-check-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+
+  .step-check-btn:hover { border-color: var(--green); color: var(--green); }
+  .step.completed .step-check-btn { background: rgba(63,185,80,0.1); color: var(--green); border-color: var(--green); }
+
+  .tut-complete {
+    background: rgba(63, 185, 80, 0.08);
+    border: 1px solid rgba(63, 185, 80, 0.3);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-top: 20px;
+    display: none;
+    text-align: center;
+  }
+
+  .tut-complete.show { display: block; }
+  .tut-complete h3 { color: var(--green); font-size: 18px; margin-bottom: 6px; }
+  .tut-complete p { color: var(--text2); font-size: 14px; }
+
+  .empty-task {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text3);
+    gap: 12px;
+    text-align: center;
+  }
+
+  .empty-task .big-icon { font-size: 56px; opacity: 0.3; }
+
+  /* ── COLORS ── */
+  .c-green { color: var(--green); }
+  .c-cyan { color: var(--cyan); }
+  .c-blue { color: var(--blue); }
+  .c-yellow { color: var(--yellow); }
+  .c-orange { color: var(--orange); }
+  .c-red { color: var(--red); }
+  .c-purple { color: var(--purple); }
+
+  .dot-green { background: var(--green); }
+  .dot-cyan { background: var(--cyan); }
+  .dot-blue { background: var(--blue); }
+  .dot-yellow { background: var(--yellow); }
+  .dot-orange { background: var(--orange); }
+  .dot-red { background: var(--red); }
+  .dot-purple { background: var(--purple); }
+
+  .bg-green { background: rgba(63,185,80,0.15); color: var(--green); }
+  .bg-cyan { background: rgba(57,208,216,0.15); color: var(--cyan); }
+  .bg-blue { background: rgba(88,166,255,0.15); color: var(--blue); }
+  .bg-yellow { background: rgba(227,179,65,0.15); color: var(--yellow); }
+  .bg-red { background: rgba(248,81,73,0.15); color: var(--red); }
+  .bg-purple { background: rgba(188,140,255,0.15); color: var(--purple); }
+
+  .diff-easy { background: rgba(63,185,80,0.15); color: var(--green); }
+  .diff-med { background: rgba(227,179,65,0.15); color: var(--yellow); }
+  .diff-hard { background: rgba(248,81,73,0.15); color: var(--red); }
+
+  /* scrollbar global */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── BACK BUTTON (mobile) ── */
+  .back-btn {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 16px;
+    width: fit-content;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--green); color: var(--green); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    body { height: 100dvh; overflow: hidden; }
+
+    #topbar {
+      padding: 8px 12px;
+      gap: 8px;
+      height: auto;
+      flex-wrap: wrap;
+    }
+    .logo-text { font-size: 13px; }
+    #global-search { order: 3; max-width: 100%; flex-basis: 100%; }
+    .tab-switcher { margin-left: 0; }
+
+    #sidebar {
+      width: 100% !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sidebar-label { display: none; }
+    .sidebar-section { display: contents; }
+    .cat-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      border-left: none !important;
+      border-bottom: 2px solid transparent;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+    }
+    .cat-btn.active { border-bottom-color: var(--green); background: var(--bg4); }
+    .cat-btn .count { display: none; }
+
+    #main { flex-direction: column; overflow: hidden; }
+    #content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+    #commands-view { flex-direction: column; height: 100%; overflow: hidden; }
+
+    #cmd-list {
+      width: 100% !important;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      max-height: 42vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    #cmd-detail {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    #commands-view.detail-open #cmd-list { display: none !important; }
+    #commands-view.detail-open #cmd-detail { flex: 1; }
+
+    .back-btn { display: flex; }
+
+    #tasks-view { flex-direction: column; height: 100%; overflow: hidden; }
+
+    #tasks-list {
+      width: 100% !important;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      max-height: 42vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    #tutorial-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      min-height: 0;
+    }
+
+    #tasks-view.detail-open #tasks-list { display: none !important; }
+    #tasks-view.detail-open #tutorial-panel { flex: 1; }
+
+    .detail-cmd { font-size: 18px; }
+    .detail-desc { font-size: 14px; }
+    .params-table { font-size: 11px; }
+    .params-table td:first-child, .params-table td:nth-child(2) { white-space: normal; }
+    .tut-title { font-size: 18px; }
+  }
+
+  .no-results {
+    padding: 30px 16px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  /* highlight */
+  mark {
+    background: rgba(227,179,65,0.25);
+    color: var(--yellow);
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo">
+    <div class="logo-icon">PS</div>
+    <div class="logo-text">Power<span>Shell</span> Guide</div>
+  </div>
+  <div id="global-search">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search-input" placeholder="Buscar comando, parámetro o descripción..." autocomplete="off">
+  </div>
+  <div class="tab-switcher">
+    <button class="tab-btn active" onclick="switchTab('commands')">📋 Comandos</button>
+    <button class="tab-btn" onclick="switchTab('tasks')">🔧 Tareas Comunes</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- SIDEBAR -->
+  <div id="sidebar" id="sidebar"></div>
+
+  <!-- CONTENT -->
+  <div id="content">
+    <!-- COMMANDS VIEW -->
+    <div class="view active" id="commands-view">
+      <div id="cmd-list"></div>
+      <div id="cmd-detail">
+        <button class="back-btn" id="cmd-back-btn" onclick="closeCmdDetail()" style="display:none">&#8592; Volver a la lista</button>
+        <div class="empty-detail">
+          <div class="ps-logo">PS&gt;</div>
+          <div style="font-size:16px;font-weight:600;">Selecciona un comando</div>
+          <div style="font-size:13px;">Elige una categoría y un comando para ver su documentación completa</div>
+        </div>
+      </div>
+    </div>
+    <!-- TASKS VIEW -->
+    <div class="view" id="tasks-view">
+      <div id="tasks-list"></div>
+      <div id="tutorial-panel">
+        <button class="back-btn" id="task-back-btn" onclick="closeTaskDetail()" style="display:none">&#8592; Volver a la lista</button>
+        <div class="empty-task">
+          <div class="big-icon">🔧</div>
+          <div style="font-size:16px;font-weight:600;color:var(--text2);">Selecciona una tarea</div>
+          <div style="font-size:13px;">Guías paso a paso para las tareas más habituales de un administrador</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+
+const CATEGORIES = [
+  { id:'ad',      label:'Active Directory',   color:'cyan',   dot:'dot-cyan'   },
+  { id:'users',   label:'Usuarios & Grupos',  color:'blue',   dot:'dot-blue'   },
+  { id:'net',     label:'Red & DNS',           color:'green',  dot:'dot-green'  },
+  { id:'fs',      label:'Sistema de Ficheros', color:'yellow', dot:'dot-yellow' },
+  { id:'proc',    label:'Procesos & Servicios',color:'orange', dot:'dot-orange' },
+  { id:'sec',     label:'Seguridad',           color:'red',    dot:'dot-red'    },
+  { id:'system',  label:'Sistema & Info',      color:'purple', dot:'dot-purple' },
+  { id:'wmi',     label:'WMI & CIM',           color:'cyan',   dot:'dot-cyan'   },
+  { id:'rem',     label:'Remoto & WinRM',      color:'blue',   dot:'dot-blue'   },
+  { id:'schtask', label:'Tareas Programadas',  color:'green',  dot:'dot-green'  },
+  { id:'registry',label:'Registro',            color:'yellow', dot:'dot-yellow' },
+  { id:'pkg',     label:'Paquetes & Módulos',  color:'orange', dot:'dot-orange' },
+  { id:'hyper',   label:'Hyper-V',             color:'purple', dot:'dot-purple' },
+  { id:'gpo',     label:'Directivas de Grupo', color:'red',    dot:'dot-red'    },
+  { id:'cert',    label:'Certificados',        color:'cyan',   dot:'dot-cyan'   },
+  { id:'flow',    label:'Flujo & Scripting',   color:'blue',   dot:'dot-blue'   },
+];
+
+const COMMANDS = [
+  // ── ACTIVE DIRECTORY ──────────────────────────────
+  { id:'get-aduser', cat:'ad', name:'Get-ADUser', short:'Obtiene usuarios de AD',
+    desc:'Recupera uno o varios objetos de usuario de Active Directory. Permite filtrar por propiedades y seleccionar los atributos a retornar.',
+    tags:['AD','Usuarios'],tagColor:'cyan',
+    syntax:'Get-ADUser [-Identity <ADUser>] [-Filter <String>] [-SearchBase <String>] [-Properties <String[]>]',
+    params:[
+      ['-Identity','ADUser','Identificador del usuario (SamAccountName, DN, GUID, SID)'],
+      ['-Filter','String','Filtro LDAP o PowerShell. "*" para todos.'],
+      ['-SearchBase','String','DN de la OU donde buscar'],
+      ['-Properties','String[]','Atributos adicionales a recuperar (ej: "EmailAddress","Department")'],
+      ['-SearchScope','ADSearchScope','Base, OneLevel o Subtree'],
+      ['-Server','String','Controlador de dominio específico'],
+      ['-Credential','PSCredential','Credenciales alternativas'],
+      ['-ResultSetSize','Int32','Número máximo de resultados'],
+    ],
+    examples:[
+      {label:'Ver usuario por nombre', code:`Get-ADUser -Identity "jdoe"`},
+      {label:'Todos los usuarios con Email y Departamento', code:`Get-ADUser -Filter * -Properties EmailAddress,Department | Select Name,EmailAddress,Department`},
+      {label:'Usuarios deshabilitados', code:`Get-ADUser -Filter {Enabled -eq $false} | Select Name,SamAccountName`},
+      {label:'Usuarios de una OU específica', code:`Get-ADUser -Filter * -SearchBase "OU=Marketing,DC=empresa,DC=com"`},
+      {label:'Usuarios bloqueados', code:`Search-ADAccount -LockedOut | Get-ADUser -Properties LockedOut | Select Name,SamAccountName`},
+      {label:'Exportar a CSV', code:`Get-ADUser -Filter * -Properties * | Export-Csv C:\\usuarios.csv -NoTypeInformation`},
+    ]
+  },
+  { id:'new-aduser', cat:'ad', name:'New-ADUser', short:'Crea un nuevo usuario en AD',
+    desc:'Crea un nuevo objeto de usuario en Active Directory con todos los atributos configurables: contraseña, grupos, OU, atributos de cuenta y más.',
+    tags:['AD','Usuarios'],tagColor:'cyan',
+    syntax:'New-ADUser -Name <String> [-SamAccountName <String>] [-AccountPassword <SecureString>] [-Path <String>] [-Enabled <Bool>]',
+    params:[
+      ['-Name','String','Nombre completo del usuario (CN)'],
+      ['-SamAccountName','String','Nombre de inicio de sesión (logon name)'],
+      ['-GivenName','String','Nombre'],
+      ['-Surname','String','Apellidos'],
+      ['-UserPrincipalName','String','UPN: usuario@dominio.com'],
+      ['-AccountPassword','SecureString','Contraseña de la cuenta'],
+      ['-Path','String','DN de la OU destino'],
+      ['-Enabled','Bool','Habilitar ($true) o deshabilitar ($false)'],
+      ['-EmailAddress','String','Dirección de correo'],
+      ['-Department','String','Departamento'],
+      ['-Title','String','Cargo/título'],
+      ['-Company','String','Empresa'],
+      ['-PasswordNeverExpires','Switch','Contraseña sin caducidad'],
+      ['-ChangePasswordAtLogon','Bool','Forzar cambio de contraseña en primer login'],
+      ['-Description','String','Descripción del objeto'],
+      ['-Office','String','Oficina'],
+      ['-OfficePhone','String','Teléfono de oficina'],
+      ['-MobilePhone','String','Teléfono móvil'],
+    ],
+    examples:[
+      {label:'Crear usuario básico', code:`New-ADUser -Name "Juan García" -SamAccountName "jgarcia" -AccountPassword (ConvertTo-SecureString "P@ss1234!" -AsPlainText -Force) -Enabled $true`},
+      {label:'Usuario completo con OU', code:`New-ADUser -Name "María López" -GivenName "María" -Surname "López" -SamAccountName "mlopez" \`
+  -UserPrincipalName "mlopez@empresa.com" -Path "OU=Ventas,DC=empresa,DC=com" \`
+  -AccountPassword (ConvertTo-SecureString "P@ssw0rd!" -AsPlainText -Force) \`
+  -Enabled $true -EmailAddress "mlopez@empresa.com" -Department "Ventas"`},
+      {label:'Crear desde CSV masivamente', code:`Import-Csv usuarios.csv | ForEach-Object {
+  New-ADUser -Name $_.Name -SamAccountName $_.Sam \`
+    -AccountPassword (ConvertTo-SecureString $_.Password -AsPlainText -Force) \`
+    -Enabled $true -Path $_.OU
+}`},
+    ]
+  },
+  { id:'set-aduser', cat:'ad', name:'Set-ADUser', short:'Modifica atributos de un usuario AD',
+    desc:'Modifica las propiedades de un objeto de usuario existente en Active Directory.',
+    tags:['AD','Usuarios'],tagColor:'cyan',
+    syntax:'Set-ADUser [-Identity <ADUser>] [-Replace <Hashtable>] [-Clear <String[]>] [-Add <Hashtable>] [-Remove <Hashtable>]',
+    params:[
+      ['-Identity','ADUser','Usuario a modificar'],
+      ['-Enabled','Bool','Habilitar o deshabilitar cuenta'],
+      ['-EmailAddress','String','Nueva dirección de correo'],
+      ['-Department','String','Nuevo departamento'],
+      ['-Title','String','Nuevo cargo'],
+      ['-Description','String','Nueva descripción'],
+      ['-Replace','Hashtable','Reemplazar atributos LDAP: @{atributo="valor"}'],
+      ['-Clear','String[]','Borrar atributos específicos'],
+      ['-Add','Hashtable','Añadir valores a atributos multivalor'],
+      ['-Remove','Hashtable','Quitar valores de atributos multivalor'],
+      ['-PasswordNeverExpires','Bool','Contraseña sin caducidad'],
+      ['-AccountExpirationDate','DateTime','Fecha de expiración de la cuenta'],
+    ],
+    examples:[
+      {label:'Cambiar departamento y cargo', code:`Set-ADUser -Identity "jdoe" -Department "IT" -Title "Sysadmin"`},
+      {label:'Deshabilitar cuenta', code:`Set-ADUser -Identity "jdoe" -Enabled $false`},
+      {label:'Forzar cambio de contraseña', code:`Set-ADUser -Identity "jdoe" -ChangePasswordAtLogon $true`},
+      {label:'Mover usuario a otra OU', code:`Move-ADObject -Identity (Get-ADUser "jdoe").DistinguishedName -TargetPath "OU=Alumni,DC=empresa,DC=com"`},
+    ]
+  },
+  { id:'remove-aduser', cat:'ad', name:'Remove-ADUser', short:'Elimina un usuario de AD',
+    desc:'Elimina un objeto de usuario de Active Directory de forma permanente.',
+    tags:['AD','Usuarios'],tagColor:'cyan',
+    syntax:'Remove-ADUser [-Identity <ADUser>] [-Confirm] [-WhatIf]',
+    params:[
+      ['-Identity','ADUser','Usuario a eliminar'],
+      ['-Confirm','Switch','Solicitar confirmación'],
+      ['-WhatIf','Switch','Simular sin ejecutar'],
+    ],
+    examples:[
+      {label:'Eliminar usuario con confirmación', code:`Remove-ADUser -Identity "jdoe" -Confirm`},
+      {label:'Eliminar sin confirmación', code:`Remove-ADUser -Identity "jdoe" -Confirm:$false`},
+      {label:'Eliminar usuarios deshabilitados (simulación)', code:`Get-ADUser -Filter {Enabled -eq $false} | Remove-ADUser -WhatIf`},
+    ]
+  },
+  { id:'get-adgroup', cat:'ad', name:'Get-ADGroup', short:'Obtiene grupos de AD',
+    desc:'Recupera grupos de Active Directory, pudiendo filtrar por nombre, tipo, o ubicación en el directorio.',
+    tags:['AD','Grupos'],tagColor:'cyan',
+    syntax:'Get-ADGroup [-Identity <ADGroup>] [-Filter <String>] [-SearchBase <String>] [-Properties <String[]>]',
+    params:[
+      ['-Identity','ADGroup','Nombre, DN o SID del grupo'],
+      ['-Filter','String','Filtro: ej. {Name -like "IT*"}'],
+      ['-SearchBase','String','DN base de búsqueda'],
+      ['-Properties','String[]','Propiedades adicionales a incluir'],
+    ],
+    examples:[
+      {label:'Ver un grupo', code:`Get-ADGroup -Identity "Administradores de dominio"`},
+      {label:'Listar todos los grupos de seguridad', code:`Get-ADGroup -Filter {GroupCategory -eq "Security"} | Select Name,GroupScope`},
+      {label:'Miembros de un grupo', code:`Get-ADGroupMember -Identity "IT_Admins" | Select Name,SamAccountName,ObjectClass`},
+    ]
+  },
+  { id:'add-adgroupmember', cat:'ad', name:'Add-ADGroupMember', short:'Añade miembros a un grupo AD',
+    desc:'Agrega uno o más usuarios, equipos u otros grupos como miembros de un grupo de Active Directory.',
+    tags:['AD','Grupos'],tagColor:'cyan',
+    syntax:'Add-ADGroupMember -Identity <ADGroup> -Members <ADPrincipal[]>',
+    params:[
+      ['-Identity','ADGroup','Grupo destino'],
+      ['-Members','ADPrincipal[]','Usuarios, equipos o grupos a añadir'],
+    ],
+    examples:[
+      {label:'Añadir un usuario a un grupo', code:`Add-ADGroupMember -Identity "IT_Admins" -Members "jdoe"`},
+      {label:'Añadir múltiples usuarios', code:`Add-ADGroupMember -Identity "VPN_Users" -Members "jdoe","mlopez","aperez"`},
+      {label:'Añadir desde CSV', code:`Import-Csv users.csv | ForEach-Object { Add-ADGroupMember -Identity "Grupo" -Members $_.Sam }`},
+    ]
+  },
+  { id:'get-adcomputer', cat:'ad', name:'Get-ADComputer', short:'Obtiene equipos del dominio',
+    desc:'Recupera objetos de equipo de Active Directory. Muy útil para inventario y gestión de máquinas del dominio.',
+    tags:['AD','Equipos'],tagColor:'cyan',
+    syntax:'Get-ADComputer [-Identity <ADComputer>] [-Filter <String>] [-SearchBase <String>] [-Properties <String[]>]',
+    params:[
+      ['-Identity','ADComputer','Nombre del equipo o DN'],
+      ['-Filter','String','Filtro de búsqueda'],
+      ['-SearchBase','String','OU donde buscar'],
+      ['-Properties','String[]','Atributos adicionales'],
+    ],
+    examples:[
+      {label:'Listar todos los equipos', code:`Get-ADComputer -Filter * | Select Name,DNSHostName,OperatingSystem`},
+      {label:'Equipos por SO', code:`Get-ADComputer -Filter {OperatingSystem -like "*Server*"} -Properties OperatingSystem | Select Name,OperatingSystem`},
+      {label:'Equipos sin login en 90 días', code:`$date = (Get-Date).AddDays(-90)
+Get-ADComputer -Filter {LastLogonDate -lt $date} -Properties LastLogonDate | Select Name,LastLogonDate`},
+    ]
+  },
+  { id:'add-computer', cat:'ad', name:'Add-Computer', short:'Une un equipo al dominio',
+    desc:'Une el equipo local (o remoto) a un dominio de Active Directory o cambia el grupo de trabajo.',
+    tags:['AD','Dominio'],tagColor:'cyan',
+    syntax:'Add-Computer -DomainName <String> [-Credential <PSCredential>] [-OUPath <String>] [-Restart]',
+    params:[
+      ['-DomainName','String','FQDN del dominio (empresa.com)'],
+      ['-Credential','PSCredential','Credenciales de administrador del dominio'],
+      ['-OUPath','String','OU donde crear la cuenta de equipo'],
+      ['-Restart','Switch','Reiniciar el equipo al finalizar'],
+      ['-Force','Switch','Sin confirmación'],
+      ['-ComputerName','String[]','Equipo remoto a unir al dominio'],
+    ],
+    examples:[
+      {label:'Unir al dominio interactivo', code:`Add-Computer -DomainName "empresa.com" -Credential (Get-Credential) -Restart`},
+      {label:'Unir con OU específica', code:`Add-Computer -DomainName "empresa.com" -Credential (Get-Credential) -OUPath "OU=PCs,OU=Madrid,DC=empresa,DC=com" -Restart`},
+      {label:'Unir equipo remoto', code:`Add-Computer -ComputerName "PC01" -DomainName "empresa.com" -Credential (Get-Credential) -Restart -Force`},
+    ]
+  },
+  { id:'new-addomaincontroller', cat:'ad', name:'Install-ADDSDomainController', short:'Instala un controlador de dominio',
+    desc:'Promueve el servidor actual a controlador de dominio en un dominio existente o crea un nuevo dominio.',
+    tags:['AD','DC'],tagColor:'cyan',
+    syntax:'Install-ADDSDomainController -DomainName <String> [-Credential <PSCredential>] [-InstallDns] [-NoRebootOnCompletion]',
+    params:[
+      ['-DomainName','String','Nombre del dominio existente'],
+      ['-Credential','PSCredential','Credenciales de administrador de empresa'],
+      ['-InstallDns','Switch','Instalar también el rol DNS'],
+      ['-DatabasePath','String','Ruta de NTDS.dit'],
+      ['-LogPath','String','Ruta de logs'],
+      ['-SysvolPath','String','Ruta de SYSVOL'],
+      ['-SiteName','String','Sitio de AD donde registrar el DC'],
+      ['-NoRebootOnCompletion','Switch','No reiniciar automáticamente'],
+      ['-Force','Switch','Forzar sin confirmaciones'],
+    ],
+    examples:[
+      {label:'Instalar DC adicional en dominio existente', code:`Install-ADDSDomainController -DomainName "empresa.com" \`
+  -Credential (Get-Credential) -InstallDns -Force`},
+      {label:'Nuevo bosque (nuevo dominio)', code:`Install-ADDSForest -DomainName "empresa.local" \`
+  -DomainNetbiosName "EMPRESA" -InstallDns -Force`},
+    ]
+  },
+
+  // ── USUARIOS & GRUPOS LOCALES ──────────────────────
+  { id:'get-localuser', cat:'users', name:'Get-LocalUser', short:'Lista usuarios locales',
+    desc:'Obtiene los usuarios de la cuenta local del equipo (no de dominio).',
+    tags:['Usuarios','Local'],tagColor:'blue',
+    syntax:'Get-LocalUser [[-Name] <String[]>] [-SID <SecurityIdentifier[]>]',
+    params:[
+      ['-Name','String[]','Nombre(s) de usuario'],
+      ['-SID','SecurityIdentifier[]','SID del usuario'],
+    ],
+    examples:[
+      {label:'Listar todos', code:`Get-LocalUser | Select Name,Enabled,LastLogon`},
+      {label:'Ver usuario específico', code:`Get-LocalUser -Name "Administrador"`},
+    ]
+  },
+  { id:'new-localuser', cat:'users', name:'New-LocalUser', short:'Crea usuario local',
+    desc:'Crea una nueva cuenta de usuario local en el equipo.',
+    tags:['Usuarios','Local'],tagColor:'blue',
+    syntax:'New-LocalUser -Name <String> [-Password <SecureString>] [-FullName <String>] [-Description <String>]',
+    params:[
+      ['-Name','String','Nombre de la cuenta'],
+      ['-Password','SecureString','Contraseña'],
+      ['-FullName','String','Nombre completo'],
+      ['-Description','String','Descripción'],
+      ['-NoPassword','Switch','Sin contraseña (no recomendado)'],
+      ['-PasswordNeverExpires','Switch','Contraseña permanente'],
+      ['-UserMayNotChangePassword','Switch','El usuario no puede cambiar la contraseña'],
+    ],
+    examples:[
+      {label:'Crear usuario local', code:`$pass = ConvertTo-SecureString "P@ssw0rd!" -AsPlainText -Force
+New-LocalUser -Name "jdoe" -Password $pass -FullName "John Doe" -Description "Usuario IT"`},
+    ]
+  },
+  { id:'add-localgroupmember', cat:'users', name:'Add-LocalGroupMember', short:'Añade usuario a grupo local',
+    desc:'Agrega un usuario o grupo a un grupo local del equipo.',
+    tags:['Usuarios','Grupos','Local'],tagColor:'blue',
+    syntax:'Add-LocalGroupMember -Group <LocalGroup> -Member <LocalPrincipal[]>',
+    params:[
+      ['-Group','LocalGroup','Nombre del grupo local'],
+      ['-Member','LocalPrincipal[]','Usuarios a añadir'],
+    ],
+    examples:[
+      {label:'Añadir a Administradores locales', code:`Add-LocalGroupMember -Group "Administradores" -Member "jdoe"`},
+      {label:'Añadir usuario de dominio a admins locales', code:`Add-LocalGroupMember -Group "Administrators" -Member "EMPRESA\\jdoe"`},
+    ]
+  },
+
+  // ── RED & DNS ──────────────────────────────────────
+  { id:'get-netipaddress', cat:'net', name:'Get-NetIPAddress', short:'Muestra IPs de todas las interfaces',
+    desc:'Devuelve la configuración de direcciones IP de las interfaces de red del equipo.',
+    tags:['Red','IP'],tagColor:'green',
+    syntax:'Get-NetIPAddress [[-InterfaceAlias] <String[]>] [-AddressFamily <AddressFamily>]',
+    params:[
+      ['-InterfaceAlias','String[]','Nombre de la interfaz (Ethernet, Wi-Fi...)'],
+      ['-AddressFamily','AddressFamily','IPv4 o IPv6'],
+      ['-IPAddress','String[]','Filtrar por dirección IP'],
+      ['-PrefixLength','UInt8[]','Longitud del prefijo (máscara)'],
+    ],
+    examples:[
+      {label:'Todas las IPs', code:`Get-NetIPAddress | Select InterfaceAlias,IPAddress,PrefixLength,AddressFamily`},
+      {label:'Solo IPv4', code:`Get-NetIPAddress -AddressFamily IPv4 | Select InterfaceAlias,IPAddress,PrefixLength`},
+    ]
+  },
+  { id:'new-netipaddress', cat:'net', name:'New-NetIPAddress', short:'Asigna IP estática',
+    desc:'Configura una dirección IP estática en una interfaz de red.',
+    tags:['Red','IP'],tagColor:'green',
+    syntax:'New-NetIPAddress -InterfaceAlias <String> -IPAddress <String> -PrefixLength <Byte> [-DefaultGateway <String>]',
+    params:[
+      ['-InterfaceAlias','String','Nombre de la interfaz'],
+      ['-IPAddress','String','Dirección IP a asignar'],
+      ['-PrefixLength','Byte','Longitud del prefijo (24 = /24 = 255.255.255.0)'],
+      ['-DefaultGateway','String','Puerta de enlace predeterminada'],
+      ['-AddressFamily','AddressFamily','IPv4 o IPv6'],
+    ],
+    examples:[
+      {label:'Asignar IP estática', code:`New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress "192.168.1.50" -PrefixLength 24 -DefaultGateway "192.168.1.1"`},
+    ]
+  },
+  { id:'set-dnsclientserveraddress', cat:'net', name:'Set-DnsClientServerAddress', short:'Configura servidores DNS',
+    desc:'Establece los servidores DNS de una interfaz de red.',
+    tags:['Red','DNS'],tagColor:'green',
+    syntax:'Set-DnsClientServerAddress -InterfaceAlias <String> -ServerAddresses <String[]>',
+    params:[
+      ['-InterfaceAlias','String','Nombre de la interfaz'],
+      ['-ServerAddresses','String[]','IPs de los servidores DNS'],
+      ['-ResetServerAddresses','Switch','Volver a DHCP para DNS'],
+    ],
+    examples:[
+      {label:'Configurar DNS primario y secundario', code:`Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses ("192.168.1.1","8.8.8.8")`},
+      {label:'Resetear DNS a DHCP', code:`Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ResetServerAddresses`},
+    ]
+  },
+  { id:'test-netconnection', cat:'net', name:'Test-NetConnection', short:'Prueba conectividad de red',
+    desc:'Diagnóstico de red: ping, traceroute, comprobación de puertos TCP. Equivalente al ping/tracert con más opciones.',
+    tags:['Red','Diagnóstico'],tagColor:'green',
+    syntax:'Test-NetConnection [[-ComputerName] <String>] [-Port <Int32>] [-TraceRoute] [-Hops <Int32>]',
+    params:[
+      ['-ComputerName','String','Host o IP destino'],
+      ['-Port','Int32','Puerto TCP a comprobar'],
+      ['-TraceRoute','Switch','Trazar ruta hasta destino'],
+      ['-Hops','Int32','Máximo número de saltos en traceroute'],
+      ['-InformationLevel','String','Quiet para salida mínima'],
+    ],
+    examples:[
+      {label:'Ping básico', code:`Test-NetConnection -ComputerName "google.com"`},
+      {label:'Comprobar puerto 443', code:`Test-NetConnection -ComputerName "mi-servidor" -Port 443`},
+      {label:'Traceroute', code:`Test-NetConnection -ComputerName "8.8.8.8" -TraceRoute`},
+      {label:'Comprobar RDP (3389)', code:`Test-NetConnection -ComputerName "PC01" -Port 3389`},
+    ]
+  },
+  { id:'get-dnsserverzone', cat:'net', name:'Get-DnsServerZone', short:'Lista zonas DNS del servidor',
+    desc:'Recupera las zonas DNS configuradas en el servidor DNS de Windows.',
+    tags:['DNS','Servidor'],tagColor:'green',
+    syntax:'Get-DnsServerZone [[-Name] <String[]>] [-ComputerName <String>]',
+    params:[
+      ['-Name','String[]','Nombre de la zona'],
+      ['-ComputerName','String','Servidor DNS remoto'],
+    ],
+    examples:[
+      {label:'Ver todas las zonas', code:`Get-DnsServerZone | Select ZoneName,ZoneType,DynamicUpdate,IsAutoCreated`},
+      {label:'Ver zona concreta', code:`Get-DnsServerZone -Name "empresa.com"`},
+    ]
+  },
+  { id:'add-dnsserverzone', cat:'net', name:'Add-DnsServerPrimaryZone', short:'Crea zona DNS primaria',
+    desc:'Crea una nueva zona DNS primaria en el servidor DNS de Windows.',
+    tags:['DNS','Servidor'],tagColor:'green',
+    syntax:'Add-DnsServerPrimaryZone -Name <String> [-ReplicationScope <String>] [-ZoneFile <String>]',
+    params:[
+      ['-Name','String','Nombre FQDN de la zona (empresa.com)'],
+      ['-ReplicationScope','String','Forest, Domain, Legacy o Custom'],
+      ['-ZoneFile','String','Archivo de zona (si no es AD-integrated)'],
+      ['-DynamicUpdate','String','None, NonsecureAndSecure o Secure'],
+    ],
+    examples:[
+      {label:'Crear zona integrada en AD', code:`Add-DnsServerPrimaryZone -Name "empresa.com" -ReplicationScope "Domain" -DynamicUpdate "Secure"`},
+      {label:'Zona de resolución inversa', code:`Add-DnsServerPrimaryZone -NetworkID "192.168.1.0/24" -ReplicationScope "Domain"`},
+    ]
+  },
+  { id:'add-dnsrecord', cat:'net', name:'Add-DnsServerResourceRecord', short:'Añade registro DNS',
+    desc:'Crea un nuevo registro de recurso DNS (A, CNAME, MX, PTR, TXT, SRV, etc.).',
+    tags:['DNS','Registros'],tagColor:'green',
+    syntax:'Add-DnsServerResourceRecord -ZoneName <String> -Name <String> -A | -CNAME | -MX ...',
+    params:[
+      ['-ZoneName','String','Zona DNS donde crear el registro'],
+      ['-Name','String','Nombre del registro (host o alias)'],
+      ['-A','Switch','Registro tipo A (IPv4)'],
+      ['-IPv4Address','IPAddress','IP del registro A'],
+      ['-CNAME','Switch','Registro alias'],
+      ['-HostNameAlias','String','Destino del CNAME'],
+      ['-MX','Switch','Registro de correo'],
+      ['-MailExchange','String','Servidor de correo'],
+      ['-Preference','UInt16','Prioridad del MX'],
+      ['-Txt','Switch','Registro TXT'],
+      ['-DescriptiveText','String','Texto del registro TXT (SPF, etc.)'],
+      ['-TimeToLive','TimeSpan','TTL del registro'],
+    ],
+    examples:[
+      {label:'Registro A', code:`Add-DnsServerResourceRecord -ZoneName "empresa.com" -Name "www" -A -IPv4Address "192.168.1.100"`},
+      {label:'Registro CNAME', code:`Add-DnsServerResourceRecord -ZoneName "empresa.com" -Name "mail" -CName -HostNameAlias "servidor-correo.empresa.com"`},
+      {label:'Registro MX', code:`Add-DnsServerResourceRecord -ZoneName "empresa.com" -Name "@" -MX -MailExchange "mail.empresa.com" -Preference 10`},
+      {label:'Registro TXT/SPF', code:`Add-DnsServerResourceRecord -ZoneName "empresa.com" -Name "@" -Txt -DescriptiveText "v=spf1 mx -all"`},
+    ]
+  },
+  { id:'get-netadapter', cat:'net', name:'Get-NetAdapter', short:'Lista adaptadores de red',
+    desc:'Obtiene información sobre los adaptadores de red instalados en el equipo.',
+    tags:['Red','Adaptadores'],tagColor:'green',
+    syntax:'Get-NetAdapter [[-Name] <String[]>] [-Physical] [-IncludeHidden]',
+    params:[
+      ['-Name','String[]','Nombre del adaptador'],
+      ['-Physical','Switch','Solo adaptadores físicos'],
+      ['-IncludeHidden','Switch','Incluir adaptadores ocultos'],
+    ],
+    examples:[
+      {label:'Listar adaptadores', code:`Get-NetAdapter | Select Name,InterfaceDescription,Status,LinkSpeed,MacAddress`},
+      {label:'Ver solo adaptadores activos', code:`Get-NetAdapter | Where-Object {$_.Status -eq "Up"}`},
+    ]
+  },
+  { id:'get-netroute', cat:'net', name:'Get-NetRoute', short:'Tabla de enrutamiento',
+    desc:'Muestra la tabla de rutas IP del equipo.',
+    tags:['Red','Rutas'],tagColor:'green',
+    syntax:'Get-NetRoute [-AddressFamily <AddressFamily>] [-InterfaceAlias <String[]>]',
+    params:[
+      ['-AddressFamily','AddressFamily','IPv4 o IPv6'],
+      ['-InterfaceAlias','String[]','Filtrar por interfaz'],
+      ['-DestinationPrefix','String[]','Filtrar por prefijo destino'],
+    ],
+    examples:[
+      {label:'Tabla de rutas IPv4', code:`Get-NetRoute -AddressFamily IPv4 | Select DestinationPrefix,NextHop,RouteMetric,InterfaceAlias`},
+      {label:'Ruta por defecto', code:`Get-NetRoute -DestinationPrefix "0.0.0.0/0"`},
+    ]
+  },
+  { id:'get-netfirewallrule', cat:'net', name:'Get-NetFirewallRule', short:'Reglas del firewall',
+    desc:'Obtiene las reglas del firewall de Windows Defender.',
+    tags:['Red','Firewall'],tagColor:'green',
+    syntax:'Get-NetFirewallRule [-Name <String[]>] [-DisplayName <String[]>] [-Direction <Direction>] [-Enabled <Enabled>]',
+    params:[
+      ['-Name','String[]','Nombre interno de la regla'],
+      ['-DisplayName','String[]','Nombre visible de la regla'],
+      ['-Direction','Direction','Inbound o Outbound'],
+      ['-Enabled','Enabled','True o False'],
+      ['-Action','Action','Allow o Block'],
+      ['-Profile','Profile','Domain, Private o Public'],
+    ],
+    examples:[
+      {label:'Reglas activas de entrada', code:`Get-NetFirewallRule -Direction Inbound -Enabled True | Select DisplayName,Action,Profile`},
+      {label:'Añadir regla para puerto', code:`New-NetFirewallRule -DisplayName "Abrir Puerto 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow`},
+      {label:'Deshabilitar regla', code:`Disable-NetFirewallRule -DisplayName "Nombre de la regla"`},
+    ]
+  },
+
+  // ── SISTEMA DE FICHEROS ────────────────────────────
+  { id:'get-childitem', cat:'fs', name:'Get-ChildItem', short:'Lista archivos y directorios (ls/dir)',
+    desc:'Muestra el contenido de una ubicación: sistema de archivos, registro, certificados, etc. Es el equivalente a ls en Linux o dir en CMD.',
+    tags:['Ficheros','Directorios'],tagColor:'yellow',
+    syntax:'Get-ChildItem [[-Path] <String[]>] [-Filter <String>] [-Recurse] [-Depth <UInt32>] [-Hidden] [-Force] [-File] [-Directory]',
+    params:[
+      ['-Path','String[]','Ruta a explorar'],
+      ['-Filter','String','Filtro de nombre (*.log, *.txt)'],
+      ['-Recurse','Switch','Explorar subdirectorios recursivamente'],
+      ['-Depth','UInt32','Profundidad máxima de recursión'],
+      ['-Hidden','Switch','Mostrar archivos ocultos'],
+      ['-Force','Switch','Incluir archivos de sistema y ocultos'],
+      ['-File','Switch','Solo archivos'],
+      ['-Directory','Switch','Solo directorios'],
+      ['-Include','String[]','Incluir patrones'],
+      ['-Exclude','String[]','Excluir patrones'],
+    ],
+    examples:[
+      {label:'Listar directorio actual', code:`Get-ChildItem`},
+      {label:'Buscar archivos .log recursivamente', code:`Get-ChildItem -Path "C:\\Windows\\Logs" -Filter "*.log" -Recurse`},
+      {label:'Archivos mayores de 100MB', code:`Get-ChildItem -Path "C:\\" -Recurse -File | Where-Object {$_.Length -gt 100MB} | Sort-Object Length -Descending`},
+      {label:'Archivos modificados hoy', code:`Get-ChildItem -Path "C:\\Datos" -Recurse | Where-Object {$_.LastWriteTime -gt (Get-Date).Date}`},
+    ]
+  },
+  { id:'copy-item', cat:'fs', name:'Copy-Item', short:'Copia archivos y directorios',
+    desc:'Copia uno o más elementos de una ubicación a otra.',
+    tags:['Ficheros'],tagColor:'yellow',
+    syntax:'Copy-Item [-Path] <String[]> [-Destination] <String> [-Recurse] [-Force] [-Filter <String>]',
+    params:[
+      ['-Path','String[]','Origen'],
+      ['-Destination','String','Destino'],
+      ['-Recurse','Switch','Copiar subdirectorios'],
+      ['-Force','Switch','Sobrescribir archivos de solo lectura'],
+      ['-Filter','String','Filtrar archivos a copiar'],
+      ['-Include','String[]','Incluir patrones'],
+      ['-Exclude','String[]','Excluir patrones'],
+      ['-WhatIf','Switch','Simular sin ejecutar'],
+    ],
+    examples:[
+      {label:'Copiar archivo', code:`Copy-Item -Path "C:\\origen\\archivo.txt" -Destination "D:\\destino\\"`},
+      {label:'Copiar directorio completo', code:`Copy-Item -Path "C:\\origen" -Destination "D:\\backup" -Recurse`},
+      {label:'Copiar solo .log', code:`Copy-Item -Path "C:\\logs\\*" -Destination "D:\\backup" -Filter "*.log"`},
+    ]
+  },
+  { id:'get-acl', cat:'fs', name:'Get-Acl', short:'Muestra permisos de un archivo/carpeta',
+    desc:'Obtiene el descriptor de seguridad (ACL) de un archivo, carpeta, clave de registro u otro objeto.',
+    tags:['Ficheros','Permisos'],tagColor:'yellow',
+    syntax:'Get-Acl [-Path] <String[]> [-Audit] [-Filter <String>]',
+    params:[
+      ['-Path','String[]','Ruta del objeto'],
+      ['-Audit','Switch','Incluir entradas de auditoría (SACL)'],
+    ],
+    examples:[
+      {label:'Ver permisos de carpeta', code:`Get-Acl "C:\\Compartido" | Format-List`},
+      {label:'Ver ACL detallada', code:`(Get-Acl "C:\\Datos").Access | Select IdentityReference,FileSystemRights,AccessControlType`},
+      {label:'Copiar permisos de una carpeta a otra', code:`$acl = Get-Acl "C:\\Origen"
+Set-Acl -Path "C:\\Destino" -AclObject $acl`},
+    ]
+  },
+  { id:'set-acl', cat:'fs', name:'Set-Acl', short:'Aplica permisos a archivo/carpeta',
+    desc:'Aplica un descriptor de seguridad (ACL) a un archivo, directorio o clave de registro.',
+    tags:['Ficheros','Permisos'],tagColor:'yellow',
+    syntax:'Set-Acl [-Path] <String[]> -AclObject <ObjectSecurity>',
+    params:[
+      ['-Path','String[]','Ruta del objeto'],
+      ['-AclObject','ObjectSecurity','ACL a aplicar (obtenida con Get-Acl)'],
+    ],
+    examples:[
+      {label:'Añadir permiso de escritura a un usuario', code:`$acl = Get-Acl "C:\\Compartido"
+$rule = New-Object System.Security.AccessControl.FileSystemAccessRule("EMPRESA\\jdoe","Modify","ContainerInherit,ObjectInherit","None","Allow")
+$acl.SetAccessRule($rule)
+Set-Acl "C:\\Compartido" $acl`},
+    ]
+  },
+  { id:'new-smbshare', cat:'fs', name:'New-SmbShare', short:'Crea un recurso compartido de red',
+    desc:'Crea un nuevo recurso compartido SMB (carpeta de red) en el equipo.',
+    tags:['Ficheros','Compartir','SMB'],tagColor:'yellow',
+    syntax:'New-SmbShare -Name <String> -Path <String> [-FullAccess <String[]>] [-ReadAccess <String[]>] [-ChangeAccess <String[]>] [-Description <String>]',
+    params:[
+      ['-Name','String','Nombre del recurso compartido'],
+      ['-Path','String','Ruta local de la carpeta'],
+      ['-FullAccess','String[]','Usuarios/grupos con acceso completo'],
+      ['-ReadAccess','String[]','Acceso de lectura'],
+      ['-ChangeAccess','String[]','Acceso de lectura/escritura'],
+      ['-Description','String','Descripción del recurso'],
+      ['-ConcurrentUserLimit','UInt32','Límite de conexiones simultáneas'],
+    ],
+    examples:[
+      {label:'Crear compartido básico', code:`New-SmbShare -Name "Compartido" -Path "C:\\Compartido" -FullAccess "Administradores" -ReadAccess "Todos"`},
+      {label:'Ver recursos compartidos', code:`Get-SmbShare | Select Name,Path,Description`},
+    ]
+  },
+
+  // ── PROCESOS & SERVICIOS ───────────────────────────
+  { id:'get-process', cat:'proc', name:'Get-Process', short:'Lista procesos en ejecución',
+    desc:'Obtiene los procesos en ejecución en el equipo local o remoto.',
+    tags:['Procesos'],tagColor:'orange',
+    syntax:'Get-Process [[-Name] <String[]>] [-Id <Int32[]>] [-ComputerName <String[]>]',
+    params:[
+      ['-Name','String[]','Nombre del proceso'],
+      ['-Id','Int32[]','PID del proceso'],
+      ['-ComputerName','String[]','Equipo remoto'],
+      ['-IncludeUserName','Switch','Incluir usuario que ejecuta el proceso (requiere admin)'],
+    ],
+    examples:[
+      {label:'Todos los procesos', code:`Get-Process | Sort-Object CPU -Descending | Select -First 20 Name,Id,CPU,WorkingSet`},
+      {label:'Proceso específico', code:`Get-Process -Name "chrome"`},
+      {label:'Top 10 por uso de RAM', code:`Get-Process | Sort-Object WorkingSet64 -Descending | Select -First 10 Name,Id,@{N="RAM(MB)";E={[math]::Round($_.WorkingSet64/1MB,1)}}`},
+    ]
+  },
+  { id:'stop-process', cat:'proc', name:'Stop-Process', short:'Mata un proceso',
+    desc:'Detiene uno o más procesos en ejecución.',
+    tags:['Procesos'],tagColor:'orange',
+    syntax:'Stop-Process [-Name <String[]>] [-Id <Int32[]>] [-Force] [-WhatIf]',
+    params:[
+      ['-Name','String[]','Nombre del proceso'],
+      ['-Id','Int32[]','PID'],
+      ['-Force','Switch','Forzar cierre sin confirmación'],
+      ['-WhatIf','Switch','Simular'],
+    ],
+    examples:[
+      {label:'Matar por nombre', code:`Stop-Process -Name "notepad" -Force`},
+      {label:'Matar por PID', code:`Stop-Process -Id 1234 -Force`},
+      {label:'Matar todos los chrome', code:`Get-Process chrome | Stop-Process -Force`},
+    ]
+  },
+  { id:'get-service', cat:'proc', name:'Get-Service', short:'Lista servicios de Windows',
+    desc:'Obtiene los servicios instalados en el equipo local o remoto.',
+    tags:['Servicios'],tagColor:'orange',
+    syntax:'Get-Service [[-Name] <String[]>] [-ComputerName <String[]>] [-DependentServices] [-RequiredServices]',
+    params:[
+      ['-Name','String[]','Nombre del servicio (corto)'],
+      ['-DisplayName','String[]','Nombre visible del servicio'],
+      ['-ComputerName','String[]','Equipo remoto'],
+      ['-DependentServices','Switch','Ver servicios dependientes'],
+      ['-RequiredServices','Switch','Ver servicios requeridos'],
+    ],
+    examples:[
+      {label:'Servicios en ejecución', code:`Get-Service | Where-Object {$_.Status -eq "Running"} | Select Name,DisplayName,StartType`},
+      {label:'Servicios detenidos', code:`Get-Service | Where-Object {$_.Status -eq "Stopped"}`},
+      {label:'Estado de un servicio', code:`Get-Service -Name "W32Time"`},
+    ]
+  },
+  { id:'start-service', cat:'proc', name:'Start-Service / Stop-Service / Restart-Service', short:'Gestiona estado de servicios',
+    desc:'Inicia, detiene o reinicia servicios de Windows.',
+    tags:['Servicios'],tagColor:'orange',
+    syntax:'Start-Service [-Name] <String[]>\nStop-Service [-Name] <String[]> [-Force]\nRestart-Service [-Name] <String[]> [-Force]',
+    params:[
+      ['-Name','String[]','Nombre del servicio'],
+      ['-Force','Switch','Forzar operación aunque haya servicios dependientes'],
+      ['-WhatIf','Switch','Simular'],
+      ['-PassThru','Switch','Devolver objeto del servicio'],
+    ],
+    examples:[
+      {label:'Iniciar servicio', code:`Start-Service -Name "Spooler"`},
+      {label:'Detener servicio', code:`Stop-Service -Name "Spooler" -Force`},
+      {label:'Reiniciar servicio', code:`Restart-Service -Name "W3SVC"`},
+      {label:'Cambiar tipo de inicio', code:`Set-Service -Name "Spooler" -StartupType Automatic`},
+    ]
+  },
+
+  // ── SEGURIDAD ──────────────────────────────────────
+  { id:'get-eventlog', cat:'sec', name:'Get-WinEvent', short:'Lee registros de eventos',
+    desc:'Obtiene eventos de los registros de Windows (Aplicación, Sistema, Seguridad, etc.). Reemplaza al antiguo Get-EventLog.',
+    tags:['Seguridad','Eventos'],tagColor:'red',
+    syntax:'Get-WinEvent [-LogName <String[]>] [-FilterHashtable <Hashtable>] [-MaxEvents <Int64>] [-ComputerName <String>]',
+    params:[
+      ['-LogName','String[]','Nombre del log: Security, System, Application'],
+      ['-FilterHashtable','Hashtable','Filtro: @{LogName="Security";Id=4625;StartTime="01/01/2024"}'],
+      ['-MaxEvents','Int64','Número máximo de eventos a retornar'],
+      ['-ComputerName','String','Equipo remoto'],
+      ['-Credential','PSCredential','Credenciales alternativas'],
+      ['-Oldest','Switch','Obtener desde el más antiguo'],
+    ],
+    examples:[
+      {label:'Últimos 50 eventos de seguridad', code:`Get-WinEvent -LogName Security -MaxEvents 50`},
+      {label:'Intentos de login fallidos (4625)', code:`Get-WinEvent -FilterHashtable @{LogName="Security";Id=4625} -MaxEvents 100 | Select TimeCreated,Message`},
+      {label:'Logins exitosos (4624)', code:`Get-WinEvent -FilterHashtable @{LogName="Security";Id=4624;StartTime=(Get-Date).AddDays(-1)} | Select TimeCreated,Message`},
+      {label:'Eventos de sistema críticos', code:`Get-WinEvent -FilterHashtable @{LogName="System";Level=1,2} -MaxEvents 50`},
+      {label:'Filtro por rango de fechas', code:`Get-WinEvent -FilterHashtable @{LogName="Application";StartTime="2024-01-01";EndTime="2024-01-31"}`},
+    ]
+  },
+  { id:'get-localgroupmember', cat:'sec', name:'Get-LocalGroupMember', short:'Miembros de grupo local',
+    desc:'Obtiene los miembros de un grupo local del equipo.',
+    tags:['Seguridad','Grupos'],tagColor:'red',
+    syntax:'Get-LocalGroupMember [[-Group] <LocalGroup>] [-Member <LocalPrincipal>]',
+    params:[
+      ['-Group','LocalGroup','Nombre o SID del grupo'],
+      ['-Member','LocalPrincipal','Filtrar por miembro'],
+    ],
+    examples:[
+      {label:'Admins locales', code:`Get-LocalGroupMember -Group "Administrators"`},
+      {label:'Todos los grupos locales y miembros', code:`Get-LocalGroup | ForEach-Object { Write-Host "=== $($_.Name) ==="; Get-LocalGroupMember $_ }`},
+    ]
+  },
+  { id:'convertto-securestring', cat:'sec', name:'ConvertTo-SecureString', short:'Convierte texto a contraseña segura',
+    desc:'Convierte una cadena de texto en un objeto SecureString, necesario para gestionar contraseñas en PowerShell.',
+    tags:['Seguridad','Contraseñas'],tagColor:'red',
+    syntax:'ConvertTo-SecureString [-String] <String> [-AsPlainText] [-Force]',
+    params:[
+      ['-String','String','Texto a convertir'],
+      ['-AsPlainText','Switch','Tratar como texto plano'],
+      ['-Force','Switch','Confirmar que se comprende el riesgo'],
+      ['-SecureKey','SecureString','Clave de cifrado'],
+    ],
+    examples:[
+      {label:'Contraseña para New-ADUser', code:`$pass = ConvertTo-SecureString "P@ssword123!" -AsPlainText -Force`},
+      {label:'Pedir contraseña de forma segura', code:`$pass = Read-Host "Introduce contraseña" -AsSecureString`},
+    ]
+  },
+
+  // ── SISTEMA & INFO ─────────────────────────────────
+  { id:'get-computerinfo', cat:'system', name:'Get-ComputerInfo', short:'Información completa del sistema',
+    desc:'Obtiene un objeto consolidado con toda la información del equipo: SO, hardware, BIOS, red y más.',
+    tags:['Sistema','Info'],tagColor:'purple',
+    syntax:'Get-ComputerInfo [[-Property] <String[]>]',
+    params:[
+      ['-Property','String[]','Propiedades específicas a obtener'],
+    ],
+    examples:[
+      {label:'Info completa', code:`Get-ComputerInfo`},
+      {label:'Solo SO y hardware', code:`Get-ComputerInfo -Property WindowsProductName,OsVersion,CsProcessors,CsPhyicallyInstalledMemory`},
+      {label:'Fabricante y modelo', code:`Get-ComputerInfo | Select CsManufacturer,CsModel,BiosSerialNumber`},
+    ]
+  },
+  { id:'get-hotfix', cat:'system', name:'Get-HotFix', short:'Lista actualizaciones instaladas',
+    desc:'Obtiene los hotfixes y actualizaciones de Windows instaladas en el equipo.',
+    tags:['Sistema','Actualizaciones'],tagColor:'purple',
+    syntax:'Get-HotFix [[-Id] <String[]>] [-ComputerName <String[]>] [-Description <String[]>]',
+    params:[
+      ['-Id','String[]','Identificador del KB (KB12345)'],
+      ['-ComputerName','String[]','Equipo remoto'],
+      ['-Description','String[]','Filtrar por descripción'],
+    ],
+    examples:[
+      {label:'Todas las actualizaciones', code:`Get-HotFix | Sort-Object InstalledOn -Descending | Select HotFixID,Description,InstalledOn`},
+      {label:'Comprobar si está instalado un KB', code:`Get-HotFix -Id "KB5034441"`},
+      {label:'Actualizaciones de seguridad', code:`Get-HotFix -Description "Security Update" | Sort-Object InstalledOn -Descending`},
+    ]
+  },
+  { id:'restart-computer', cat:'system', name:'Restart-Computer / Stop-Computer', short:'Reinicia o apaga equipos',
+    desc:'Reinicia o apaga el equipo local o equipos remotos.',
+    tags:['Sistema'],tagColor:'purple',
+    syntax:'Restart-Computer [-ComputerName <String[]>] [-Force] [-Delay <Int16>] [-Wait] [-Timeout <Int32>]',
+    params:[
+      ['-ComputerName','String[]','Equipos a reiniciar/apagar'],
+      ['-Force','Switch','Forzar cierre de aplicaciones'],
+      ['-Delay','Int16','Segundos de espera antes de reiniciar'],
+      ['-Wait','Switch','Esperar a que el equipo arranque'],
+      ['-Timeout','Int32','Timeout de espera en segundos'],
+      ['-Credential','PSCredential','Credenciales alternativas'],
+    ],
+    examples:[
+      {label:'Reiniciar equipo local', code:`Restart-Computer -Force`},
+      {label:'Reiniciar equipo remoto', code:`Restart-Computer -ComputerName "PC01" -Force`},
+      {label:'Apagar varios equipos', code:`Stop-Computer -ComputerName "PC01","PC02","PC03" -Force`},
+      {label:'Reiniciar y esperar', code:`Restart-Computer -ComputerName "Servidor01" -Wait -Timeout 300 -Force`},
+    ]
+  },
+  { id:'get-disk', cat:'system', name:'Get-Disk / Get-Volume', short:'Información de discos y volúmenes',
+    desc:'Obtiene información sobre los discos físicos y volúmenes lógicos del equipo.',
+    tags:['Sistema','Discos'],tagColor:'purple',
+    syntax:'Get-Disk [-Number <UInt32[]>]\nGet-Volume [[-DriveLetter] <Char[]>]',
+    params:[
+      ['-Number','UInt32[]','Número de disco'],
+      ['-DriveLetter','Char[]','Letra de la unidad'],
+    ],
+    examples:[
+      {label:'Ver discos físicos', code:`Get-Disk | Select Number,FriendlyName,Size,PartitionStyle,HealthStatus`},
+      {label:'Ver volúmenes', code:`Get-Volume | Select DriveLetter,FileSystemLabel,FileSystem,SizeRemaining,Size,HealthStatus`},
+      {label:'Espacio libre por unidad', code:`Get-Volume | Select DriveLetter,@{N="Libre(GB)";E={[math]::Round($_.SizeRemaining/1GB,2)}},@{N="Total(GB)";E={[math]::Round($_.Size/1GB,2)}}`},
+    ]
+  },
+
+  // ── WMI & CIM ──────────────────────────────────────
+  { id:'get-ciminstance', cat:'wmi', name:'Get-CimInstance', short:'Consulta WMI/CIM',
+    desc:'Recupera instancias de clases WMI/CIM. Sustituye a Get-WmiObject (obsoleto). Permite consultar hardware, SO, servicios y más.',
+    tags:['WMI','CIM'],tagColor:'cyan',
+    syntax:'Get-CimInstance [-ClassName] <String> [-Filter <String>] [-ComputerName <String[]>] [-Property <String[]>]',
+    params:[
+      ['-ClassName','String','Clase WMI: Win32_Process, Win32_BIOS, Win32_OperatingSystem...'],
+      ['-Filter','String','Filtro WQL: "Name LIKE \'chrome%\'"'],
+      ['-ComputerName','String[]','Equipo remoto'],
+      ['-Property','String[]','Propiedades a recuperar'],
+      ['-Query','String','Consulta WQL completa'],
+    ],
+    examples:[
+      {label:'Info del SO', code:`Get-CimInstance Win32_OperatingSystem | Select Caption,Version,BuildNumber,LastBootUpTime`},
+      {label:'Info de CPU', code:`Get-CimInstance Win32_Processor | Select Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed`},
+      {label:'Info de RAM', code:`Get-CimInstance Win32_PhysicalMemory | Select Manufacturer,Capacity,Speed`},
+      {label:'Discos físicos', code:`Get-CimInstance Win32_DiskDrive | Select Model,Size,InterfaceType`},
+      {label:'Tarjetas de red', code:`Get-CimInstance Win32_NetworkAdapterConfiguration | Where-Object {$_.IPEnabled} | Select Description,IPAddress,DefaultIPGateway`},
+      {label:'Fecha de último arranque', code:`(Get-CimInstance Win32_OperatingSystem).LastBootUpTime`},
+    ]
+  },
+
+  // ── REMOTO & WinRM ─────────────────────────────────
+  { id:'enter-pssession', cat:'rem', name:'Enter-PSSession', short:'Sesión remota interactiva',
+    desc:'Inicia una sesión remota interactiva de PowerShell con un equipo remoto (SSH-like).',
+    tags:['Remoto','WinRM'],tagColor:'blue',
+    syntax:'Enter-PSSession [-ComputerName] <String> [-Credential <PSCredential>] [-Port <Int32>] [-UseSSL]',
+    params:[
+      ['-ComputerName','String','Nombre o IP del equipo remoto'],
+      ['-Credential','PSCredential','Credenciales de acceso'],
+      ['-Port','Int32','Puerto de WinRM (5985 HTTP, 5986 HTTPS)'],
+      ['-UseSSL','Switch','Usar HTTPS/SSL'],
+      ['-ConfigurationName','String','Nombre de la configuración de sesión'],
+    ],
+    examples:[
+      {label:'Conectar a equipo remoto', code:`Enter-PSSession -ComputerName "Servidor01" -Credential (Get-Credential)`},
+      {label:'Salir de la sesión', code:`Exit-PSSession`},
+    ]
+  },
+  { id:'invoke-command', cat:'rem', name:'Invoke-Command', short:'Ejecuta comandos en equipos remotos',
+    desc:'Ejecuta comandos o scripts en uno o varios equipos remotos de forma paralela.',
+    tags:['Remoto','WinRM'],tagColor:'blue',
+    syntax:'Invoke-Command [-ComputerName <String[]>] [-ScriptBlock <ScriptBlock>] [-FilePath <String>] [-Credential <PSCredential>]',
+    params:[
+      ['-ComputerName','String[]','Equipos destino'],
+      ['-ScriptBlock','ScriptBlock','Bloque de código a ejecutar'],
+      ['-FilePath','String','Script .ps1 a ejecutar remotamente'],
+      ['-Credential','PSCredential','Credenciales'],
+      ['-ThrottleLimit','Int32','Paralelismo máximo'],
+      ['-ArgumentList','Object[]','Argumentos para el ScriptBlock'],
+      ['-Session','PSSession[]','Sesiones remotas existentes'],
+    ],
+    examples:[
+      {label:'Ejecutar en un equipo', code:`Invoke-Command -ComputerName "PC01" -ScriptBlock { Get-Service -Name "W3SVC" }`},
+      {label:'En varios equipos a la vez', code:`$pcs = "PC01","PC02","PC03"
+Invoke-Command -ComputerName $pcs -ScriptBlock { hostname; Get-Date } -Credential (Get-Credential)`},
+      {label:'Reiniciar servicio en remoto', code:`Invoke-Command -ComputerName "Servidor01" -ScriptBlock { Restart-Service -Name "W3SVC" -Force }`},
+      {label:'Ejecutar script .ps1 remoto', code:`Invoke-Command -ComputerName "PC01" -FilePath "C:\\Scripts\\inventario.ps1"`},
+    ]
+  },
+  { id:'enable-psremoting', cat:'rem', name:'Enable-PSRemoting', short:'Habilita WinRM',
+    desc:'Configura el equipo para recibir conexiones remotas de PowerShell (habilita WinRM).',
+    tags:['Remoto','WinRM'],tagColor:'blue',
+    syntax:'Enable-PSRemoting [-Force] [-SkipNetworkProfileCheck]',
+    params:[
+      ['-Force','Switch','Sin confirmación'],
+      ['-SkipNetworkProfileCheck','Switch','Permitir en redes públicas (no recomendado)'],
+    ],
+    examples:[
+      {label:'Habilitar WinRM', code:`Enable-PSRemoting -Force`},
+      {label:'Verificar WinRM', code:`Test-WSMan -ComputerName "Servidor01"`},
+      {label:'Ver configuración WinRM', code:`winrm get winrm/config`},
+    ]
+  },
+
+  // ── TAREAS PROGRAMADAS ─────────────────────────────
+  { id:'get-scheduledtask', cat:'schtask', name:'Get-ScheduledTask', short:'Lista tareas programadas',
+    desc:'Obtiene las tareas programadas del Programador de tareas de Windows.',
+    tags:['Tareas'],tagColor:'green',
+    syntax:'Get-ScheduledTask [[-TaskName] <String[]>] [-TaskPath <String[]>]',
+    params:[
+      ['-TaskName','String[]','Nombre de la tarea (comodines permitidos)'],
+      ['-TaskPath','String[]','Ruta en el programador de tareas'],
+    ],
+    examples:[
+      {label:'Todas las tareas', code:`Get-ScheduledTask | Select TaskName,TaskPath,State`},
+      {label:'Tareas activas', code:`Get-ScheduledTask | Where-Object {$_.State -eq "Ready"}`},
+      {label:'Buscar tarea', code:`Get-ScheduledTask -TaskName "*backup*"`},
+    ]
+  },
+  { id:'register-scheduledtask', cat:'schtask', name:'Register-ScheduledTask', short:'Crea tarea programada',
+    desc:'Crea y registra una nueva tarea programada en el Programador de tareas de Windows.',
+    tags:['Tareas'],tagColor:'green',
+    syntax:'Register-ScheduledTask -TaskName <String> -Action <CimInstance[]> -Trigger <CimInstance[]> [-Settings <CimInstance>] [-Principal <CimInstance>]',
+    params:[
+      ['-TaskName','String','Nombre de la tarea'],
+      ['-Action','CimInstance[]','Acción (New-ScheduledTaskAction)'],
+      ['-Trigger','CimInstance[]','Disparador (New-ScheduledTaskTrigger)'],
+      ['-Settings','CimInstance','Configuración (New-ScheduledTaskSettingsSet)'],
+      ['-Principal','CimInstance','Usuario de ejecución'],
+      ['-TaskPath','String','Carpeta en el programador'],
+      ['-RunLevel','RunLevelType','Highest o Limited'],
+      ['-Force','Switch','Sobrescribir si ya existe'],
+    ],
+    examples:[
+      {label:'Tarea diaria a las 2AM', code:`$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-File C:\\Scripts\\backup.ps1"
+$trigger = New-ScheduledTaskTrigger -Daily -At "2:00AM"
+Register-ScheduledTask -TaskName "Backup Diario" -Action $action -Trigger $trigger -RunLevel Highest`},
+      {label:'Tarea al inicio del sistema', code:`$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-File C:\\Scripts\\inicio.ps1"
+$trigger = New-ScheduledTaskTrigger -AtStartup
+Register-ScheduledTask -TaskName "Script Inicio" -Action $action -Trigger $trigger`},
+    ]
+  },
+
+  // ── REGISTRO ───────────────────────────────────────
+  { id:'get-itemproperty-reg', cat:'registry', name:'Get-ItemProperty (Registro)', short:'Lee valores del registro',
+    desc:'Lee valores del Registro de Windows. Se usan las rutas HKLM: y HKCU: como unidades de PS.',
+    tags:['Registro'],tagColor:'yellow',
+    syntax:'Get-ItemProperty -Path <String> [-Name <String[]>]',
+    params:[
+      ['-Path','String','Ruta del registro (HKLM:\\SOFTWARE\\...)'],
+      ['-Name','String[]','Nombre del valor a leer'],
+    ],
+    examples:[
+      {label:'Leer clave de registro', code:`Get-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion" -Name "ProgramFilesDir"`},
+      {label:'Ver todos los valores de una clave', code:`Get-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters"`},
+      {label:'Software instalado (32-bit)', code:`Get-ItemProperty "HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" | Select DisplayName,DisplayVersion,Publisher`},
+    ]
+  },
+  { id:'set-itemproperty-reg', cat:'registry', name:'Set-ItemProperty (Registro)', short:'Escribe en el registro',
+    desc:'Crea o modifica un valor en el Registro de Windows.',
+    tags:['Registro'],tagColor:'yellow',
+    syntax:'Set-ItemProperty -Path <String> -Name <String> -Value <Object> [-Type <RegistryValueKind>]',
+    params:[
+      ['-Path','String','Ruta de la clave'],
+      ['-Name','String','Nombre del valor'],
+      ['-Value','Object','Nuevo valor'],
+      ['-Type','RegistryValueKind','String, DWord, QWord, Binary, MultiString, ExpandString'],
+    ],
+    examples:[
+      {label:'Escribir valor DWord', code:`Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters" -Name "IRPStackSize" -Value 32 -Type DWord`},
+      {label:'Deshabilitar autoplay', code:`Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer" -Name "NoDriveTypeAutoRun" -Value 255 -Type DWord`},
+    ]
+  },
+
+  // ── PAQUETES & MÓDULOS ─────────────────────────────
+  { id:'install-module', cat:'pkg', name:'Install-Module', short:'Instala módulo de PowerShell Gallery',
+    desc:'Descarga e instala módulos de PowerShell desde la galería oficial o repositorios personalizados.',
+    tags:['Módulos','PSGallery'],tagColor:'orange',
+    syntax:'Install-Module [-Name] <String[]> [-Scope <String>] [-RequiredVersion <String>] [-Force] [-AllowClobber]',
+    params:[
+      ['-Name','String[]','Nombre del módulo'],
+      ['-Scope','String','CurrentUser o AllUsers'],
+      ['-RequiredVersion','String','Versión específica'],
+      ['-MinimumVersion','String','Versión mínima'],
+      ['-Force','Switch','Reinstalar aunque ya exista'],
+      ['-AllowClobber','Switch','Permitir sobrescribir comandos existentes'],
+      ['-Repository','String','Repositorio alternativo'],
+      ['-SkipPublisherCheck','Switch','Omitir verificación de firma'],
+    ],
+    examples:[
+      {label:'Instalar módulo AD', code:`Install-Module -Name "ActiveDirectory" -Scope CurrentUser`},
+      {label:'Az PowerShell (Azure)', code:`Install-Module -Name Az -Scope CurrentUser -Repository PSGallery -Force`},
+      {label:'Ver módulos instalados', code:`Get-InstalledModule | Select Name,Version,Repository`},
+      {label:'Actualizar todos los módulos', code:`Get-InstalledModule | Update-Module`},
+    ]
+  },
+  { id:'import-module', cat:'pkg', name:'Import-Module', short:'Importa un módulo',
+    desc:'Carga un módulo de PowerShell en la sesión actual para poder usar sus cmdlets.',
+    tags:['Módulos'],tagColor:'orange',
+    syntax:'Import-Module [-Name] <String[]> [-Force] [-PassThru] [-Prefix <String>]',
+    params:[
+      ['-Name','String[]','Nombre o ruta del módulo'],
+      ['-Force','Switch','Recargar aunque ya esté importado'],
+      ['-Prefix','String','Prefijo para los cmdlets importados'],
+    ],
+    examples:[
+      {label:'Importar módulo AD', code:`Import-Module ActiveDirectory`},
+      {label:'Ver módulos cargados', code:`Get-Module`},
+      {label:'Ver comandos de un módulo', code:`Get-Command -Module ActiveDirectory`},
+    ]
+  },
+  { id:'winget', cat:'pkg', name:'winget (desde PS)', short:'Gestor de paquetes de Windows',
+    desc:'WinGet es el gestor de paquetes oficial de Windows. Se puede invocar desde PowerShell.',
+    tags:['Paquetes','WinGet'],tagColor:'orange',
+    syntax:'winget install <id> | winget upgrade | winget list | winget search <query>',
+    params:[
+      ['install','','Instalar un paquete'],
+      ['upgrade','','Actualizar paquetes'],
+      ['uninstall','','Desinstalar un paquete'],
+      ['list','','Listar paquetes instalados'],
+      ['search','','Buscar paquetes'],
+      ['--id','String','ID exacto del paquete'],
+      ['--silent','','Instalación silenciosa'],
+      ['--accept-package-agreements','','Aceptar licencias automáticamente'],
+    ],
+    examples:[
+      {label:'Instalar aplicación', code:`winget install --id Microsoft.VCRedist.2015+.x64 --silent`},
+      {label:'Actualizar todo', code:`winget upgrade --all --silent`},
+      {label:'Buscar aplicación', code:`winget search "Visual Studio Code"`},
+      {label:'Instalar desde lista', code:`winget import -i apps.json --accept-package-agreements`},
+    ]
+  },
+
+  // ── HYPER-V ────────────────────────────────────────
+  { id:'get-vm', cat:'hyper', name:'Get-VM', short:'Lista máquinas virtuales',
+    desc:'Obtiene las máquinas virtuales configuradas en Hyper-V.',
+    tags:['Hyper-V','VM'],tagColor:'purple',
+    syntax:'Get-VM [[-Name] <String[]>] [-ComputerName <String[]>] [-Id <Guid[]>]',
+    params:[
+      ['-Name','String[]','Nombre o patrón de la VM'],
+      ['-ComputerName','String[]','Host Hyper-V'],
+    ],
+    examples:[
+      {label:'Listar todas las VMs', code:`Get-VM | Select Name,State,CPUUsage,MemoryAssigned,Uptime`},
+      {label:'VMs en ejecución', code:`Get-VM | Where-Object {$_.State -eq "Running"}`},
+      {label:'Iniciar VM', code:`Start-VM -Name "Windows Server 2022"`},
+      {label:'Detener VM', code:`Stop-VM -Name "MiVM" -Force`},
+      {label:'Crear snapshot', code:`Checkpoint-VM -Name "MiVM" -SnapshotName "Antes de actualizar"`},
+    ]
+  },
+  { id:'new-vm', cat:'hyper', name:'New-VM', short:'Crea una máquina virtual',
+    desc:'Crea una nueva máquina virtual en Hyper-V.',
+    tags:['Hyper-V','VM'],tagColor:'purple',
+    syntax:'New-VM -Name <String> [-MemoryStartupBytes <Int64>] [-VHDPath <String>] [-NewVHDPath <String>] [-NewVHDSizeBytes <UInt64>] [-Generation <Int16>]',
+    params:[
+      ['-Name','String','Nombre de la VM'],
+      ['-MemoryStartupBytes','Int64','RAM inicial en bytes (2GB = 2GB)'],
+      ['-NewVHDPath','String','Ruta del nuevo disco virtual'],
+      ['-NewVHDSizeBytes','UInt64','Tamaño del disco (100GB = 100GB)'],
+      ['-Generation','Int16','Generación 1 o 2 (recomendado 2)'],
+      ['-Path','String','Directorio de almacenamiento de la VM'],
+      ['-SwitchName','String','Switch de red a conectar'],
+    ],
+    examples:[
+      {label:'Crear VM básica', code:`New-VM -Name "Srv2022" -MemoryStartupBytes 4GB -NewVHDPath "D:\\VMs\\Srv2022.vhdx" -NewVHDSizeBytes 80GB -Generation 2`},
+      {label:'Asignar CPUs y conectar a red', code:`Set-VMProcessor -VMName "Srv2022" -Count 4
+Add-VMNetworkAdapter -VMName "Srv2022" -SwitchName "LAN"
+Add-VMDvdDrive -VMName "Srv2022" -Path "D:\\ISOs\\Server2022.iso"`},
+    ]
+  },
+
+  // ── GPO ────────────────────────────────────────────
+  { id:'get-gpo', cat:'gpo', name:'Get-GPO', short:'Lista directivas de grupo',
+    desc:'Obtiene los objetos de directiva de grupo (GPO) del dominio.',
+    tags:['GPO','Directivas'],tagColor:'red',
+    syntax:'Get-GPO [-Name <String>] [-Guid <Guid>] [-All] [-Domain <String>]',
+    params:[
+      ['-Name','String','Nombre de la GPO'],
+      ['-Guid','Guid','GUID de la GPO'],
+      ['-All','Switch','Obtener todas las GPOs'],
+      ['-Domain','String','Dominio alternativo'],
+    ],
+    examples:[
+      {label:'Todas las GPOs', code:`Get-GPO -All | Select DisplayName,GpoStatus,ModificationTime`},
+      {label:'GPOs vinculadas a una OU', code:`Get-GPInheritance -Target "OU=Usuarios,DC=empresa,DC=com"`},
+      {label:'Crear GPO nueva', code:`New-GPO -Name "Politica Escritorio" -Comment "Fondo corporativo"`},
+      {label:'Vincular GPO a OU', code:`New-GPLink -Name "Politica Escritorio" -Target "OU=Marketing,DC=empresa,DC=com"`},
+    ]
+  },
+  { id:'invoke-gpupdate', cat:'gpo', name:'Invoke-GPUpdate', short:'Fuerza actualización de directivas',
+    desc:'Fuerza la actualización de las directivas de grupo en el equipo local o remoto.',
+    tags:['GPO','Directivas'],tagColor:'red',
+    syntax:'Invoke-GPUpdate [-Computer <String>] [-Target <String>] [-Force] [-RandomDelayInMinutes <Int32>]',
+    params:[
+      ['-Computer','String','Equipo donde forzar la actualización'],
+      ['-Target','String','Computer, User o All'],
+      ['-Force','Switch','Forzar reaplicación de todas las directivas'],
+      ['-RandomDelayInMinutes','Int32','Retraso aleatorio'],
+    ],
+    examples:[
+      {label:'Actualizar GPO local', code:`Invoke-GPUpdate -Force`},
+      {label:'Actualizar en equipo remoto', code:`Invoke-GPUpdate -Computer "PC01" -Force`},
+      {label:'Solo directivas de usuario', code:`Invoke-GPUpdate -Target "User" -Force`},
+    ]
+  },
+
+  // ── CERTIFICADOS ───────────────────────────────────
+  { id:'get-childitem-cert', cat:'cert', name:'Get-ChildItem Cert:', short:'Lista certificados',
+    desc:'Lista los certificados instalados en los almacenes de certificados de Windows.',
+    tags:['Certificados','PKI'],tagColor:'cyan',
+    syntax:'Get-ChildItem -Path Cert:\\[LocalMachine|CurrentUser]\\[StoreName]',
+    params:[
+      ['Cert:\\LocalMachine','','Almacén del equipo'],
+      ['Cert:\\CurrentUser','','Almacén del usuario'],
+      ['\\My','','Certificados personales'],
+      ['\\Root','','Entidades raíz de confianza'],
+      ['\\WebHosting','','Certificados de hosting web'],
+      ['-Recurse','Switch','Explorar todos los almacenes'],
+      ['-ExpiringInDays','Int32','Certificados que expiran pronto'],
+    ],
+    examples:[
+      {label:'Certificados personales del equipo', code:`Get-ChildItem Cert:\\LocalMachine\\My | Select Subject,Thumbprint,NotAfter`},
+      {label:'Certificados próximos a caducar', code:`$limite = (Get-Date).AddDays(30)
+Get-ChildItem Cert:\\LocalMachine\\My | Where-Object {$_.NotAfter -lt $limite} | Select Subject,NotAfter`},
+      {label:'Importar certificado PFX', code:`Import-PfxCertificate -FilePath "C:\\certs\\midominio.pfx" -CertStoreLocation Cert:\\LocalMachine\\My -Password (ConvertTo-SecureString "P@ss" -AsPlainText -Force)`},
+      {label:'Exportar certificado', code:`$cert = Get-ChildItem Cert:\\LocalMachine\\My | Where-Object {$_.Subject -like "*empresa*"}
+Export-Certificate -Cert $cert -FilePath "C:\\export.cer"`},
+    ]
+  },
+
+  // ── FLUJO & SCRIPTING ──────────────────────────────
+  { id:'foreach-object', cat:'flow', name:'ForEach-Object / foreach', short:'Itera sobre colecciones',
+    desc:'Itera sobre cada elemento de una colección en el pipeline o en un bucle.',
+    tags:['Scripting','Flujo'],tagColor:'blue',
+    syntax:'ForEach-Object [-Process] <ScriptBlock[]> [-Begin <ScriptBlock>] [-End <ScriptBlock>]\nforeach ($item in $collection) { ... }',
+    params:[
+      ['-Process','ScriptBlock','Bloque ejecutado por cada elemento ($_)'],
+      ['-Begin','ScriptBlock','Ejecutado antes del pipeline'],
+      ['-End','ScriptBlock','Ejecutado al final del pipeline'],
+    ],
+    examples:[
+      {label:'ForEach-Object en pipeline', code:`Get-Service | ForEach-Object { "Servicio: $($_.Name) - Estado: $($_.Status)" }`},
+      {label:'Bucle foreach', code:`$servidores = "SRV01","SRV02","SRV03"
+foreach ($srv in $servidores) {
+    Write-Host "Comprobando $srv..."
+    Test-NetConnection -ComputerName $srv
+}`},
+    ]
+  },
+  { id:'where-object', cat:'flow', name:'Where-Object', short:'Filtra objetos del pipeline',
+    desc:'Filtra los objetos del pipeline según una condición.',
+    tags:['Scripting','Filtros'],tagColor:'blue',
+    syntax:'Where-Object [-FilterScript] <ScriptBlock> | Where-Object -Property <String> -Operator <Value>',
+    params:[
+      ['-FilterScript','ScriptBlock','Condición de filtrado'],
+      ['-Property','String','Propiedad a comparar'],
+      ['-EQ/-NE/-GT/-LT/-GE/-LE','','Operadores de comparación'],
+      ['-Like/-NotLike','','Comparación con comodines'],
+      ['-Match/-NotMatch','','Comparación con regex'],
+      ['-Contains/-NotContains','','Pertenencia a colección'],
+    ],
+    examples:[
+      {label:'Filtro simple', code:`Get-Process | Where-Object {$_.CPU -gt 10}`},
+      {label:'Filtro compuesto', code:`Get-Service | Where-Object {$_.Status -eq "Running" -and $_.StartType -eq "Automatic"}`},
+      {label:'Filtro con comodines', code:`Get-ChildItem | Where-Object {$_.Name -like "*.log"}`},
+    ]
+  },
+  { id:'select-object', cat:'flow', name:'Select-Object', short:'Selecciona propiedades y elementos',
+    desc:'Selecciona propiedades específicas o un subconjunto de objetos del pipeline.',
+    tags:['Scripting','Pipeline'],tagColor:'blue',
+    syntax:'Select-Object [[-Property] <Object[]>] [-First <Int32>] [-Last <Int32>] [-Unique] [-Skip <Int32>]',
+    params:[
+      ['-Property','Object[]','Propiedades a seleccionar (con @{N="Nombre";E={expresión}} para calculadas)'],
+      ['-First','Int32','Primeros N elementos'],
+      ['-Last','Int32','Últimos N elementos'],
+      ['-Unique','Switch','Solo valores únicos'],
+      ['-Skip','Int32','Saltar los primeros N'],
+      ['-ExpandProperty','String','Expandir propiedad anidada'],
+    ],
+    examples:[
+      {label:'Seleccionar propiedades', code:`Get-Process | Select-Object Name,Id,CPU,WorkingSet`},
+      {label:'Propiedad calculada', code:`Get-Process | Select Name,@{N="RAM_MB";E={[math]::Round($_.WorkingSet64/1MB,1)}}`},
+      {label:'Top 5', code:`Get-Process | Sort CPU -Descending | Select -First 5`},
+    ]
+  },
+  { id:'sort-object', cat:'flow', name:'Sort-Object', short:'Ordena objetos',
+    desc:'Ordena los objetos del pipeline por una o más propiedades.',
+    tags:['Scripting','Pipeline'],tagColor:'blue',
+    syntax:'Sort-Object [[-Property] <Object[]>] [-Descending] [-Unique] [-Culture <String>]',
+    params:[
+      ['-Property','Object[]','Propiedades por las que ordenar'],
+      ['-Descending','Switch','Orden descendente'],
+      ['-Unique','Switch','Eliminar duplicados'],
+    ],
+    examples:[
+      {label:'Ordenar por nombre', code:`Get-Process | Sort-Object Name`},
+      {label:'Ordenar descendente', code:`Get-Process | Sort-Object CPU -Descending`},
+      {label:'Ordenar por múltiples propiedades', code:`Get-ADUser -Filter * | Sort-Object Surname,GivenName`},
+    ]
+  },
+  { id:'export-csv', cat:'flow', name:'Export-Csv / Import-Csv', short:'Exporta/importa CSV',
+    desc:'Exporta objetos a CSV o importa un CSV como objetos de PowerShell.',
+    tags:['Scripting','CSV'],tagColor:'blue',
+    syntax:'Export-Csv -Path <String> [-NoTypeInformation] [-Append] [-Delimiter <Char>]\nImport-Csv -Path <String> [-Delimiter <Char>] [-Header <String[]>]',
+    params:[
+      ['-Path','String','Ruta del archivo CSV'],
+      ['-NoTypeInformation','Switch','No incluir fila de tipo (#TYPE...)'],
+      ['-Append','Switch','Añadir al final del archivo existente'],
+      ['-Delimiter','Char','Separador (por defecto coma)'],
+      ['-Encoding','Encoding','Codificación del archivo'],
+    ],
+    examples:[
+      {label:'Exportar usuarios AD a CSV', code:`Get-ADUser -Filter * -Properties EmailAddress,Department | Export-Csv "usuarios.csv" -NoTypeInformation -Encoding UTF8`},
+      {label:'Importar y procesar CSV', code:`Import-Csv "usuarios.csv" | ForEach-Object {
+    Write-Host "Procesando: $($_.Name)"
+}`},
+    ]
+  },
+  { id:'write-output', cat:'flow', name:'Write-Host / Write-Output / Write-Error', short:'Salida de texto',
+    desc:'Cmdlets para mostrar información al usuario o al pipeline.',
+    tags:['Scripting','Output'],tagColor:'blue',
+    syntax:'Write-Host [-Object] <Object> [-ForegroundColor <ConsoleColor>] [-BackgroundColor <ConsoleColor>]\nWrite-Output [-InputObject] <PSObject[]>\nWrite-Error [-Message] <String> | [-Exception <Exception>]',
+    params:[
+      ['-ForegroundColor','ConsoleColor','Color del texto (Green, Red, Yellow, Cyan...)'],
+      ['-BackgroundColor','ConsoleColor','Color de fondo'],
+      ['-NoNewline','Switch','Sin salto de línea'],
+    ],
+    examples:[
+      {label:'Mensajes coloreados', code:`Write-Host "OK: Proceso completado" -ForegroundColor Green
+Write-Host "WARN: Revisar configuración" -ForegroundColor Yellow
+Write-Host "ERROR: Fallo crítico" -ForegroundColor Red`},
+      {label:'Barra de progreso', code:`for ($i = 1; $i -le 100; $i += 10) {
+    Write-Progress -Activity "Procesando..." -Status "$i% completado" -PercentComplete $i
+    Start-Sleep -Milliseconds 200
+}`},
+    ]
+  },
+  { id:'try-catch', cat:'flow', name:'Try / Catch / Finally', short:'Manejo de errores',
+    desc:'Estructura para capturar y gestionar errores en scripts de PowerShell.',
+    tags:['Scripting','Errores'],tagColor:'blue',
+    syntax:'try { ... } catch [ExceptionType] { ... } finally { ... }',
+    params:[
+      ['try','','Bloque de código que puede lanzar excepciones'],
+      ['catch','','Gestiona el error ($_.Exception.Message)'],
+      ['finally','','Siempre se ejecuta (limpieza)'],
+      ['$ErrorActionPreference','','Stop: convierte errores en excepciones capturables'],
+      ['-ErrorAction Stop','','Hace que cmdlets lancen excepciones'],
+    ],
+    examples:[
+      {label:'Try-Catch básico', code:`try {
+    $ErrorActionPreference = "Stop"
+    Get-ADUser -Identity "usuario_inexistente"
+} catch {
+    Write-Host "Error: $($_.Exception.Message)" -ForegroundColor Red
+} finally {
+    $ErrorActionPreference = "Continue"
+}`},
+      {label:'Con tipo de excepción', code:`try {
+    [int]"no_es_numero"
+} catch [System.FormatException] {
+    Write-Host "No es un número válido" -ForegroundColor Yellow
+} catch {
+    Write-Host "Error desconocido: $_" -ForegroundColor Red
+}`},
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════════════
+//  TASKS DATA
+// ══════════════════════════════════════════════════════
+const TASKS = [
+  {
+    id:'join-domain', group:'Active Directory', icon:'🏢', title:'Unir equipo al dominio',
+    subtitle:'Agregar un PC Windows al dominio AD', diff:'easy',
+    desc:'Proceso completo para unir un equipo Windows a un dominio Active Directory, incluyendo verificaciones previas, configuración de red y unión al dominio.',
+    time:'~10 min', prereqs:'Acceso admin local, credenciales de dominio, conectividad al DC',
+    steps:[
+      { title:'Verificar conectividad con el DC', desc:'Antes de unir el equipo, asegúrate de que puede resolver el DNS del dominio y alcanzar el controlador de dominio.',
+        code:`# Verificar resolución DNS del dominio
+Resolve-DnsName "empresa.com"
+
+# Verificar conectividad con el DC (puerto LDAP 389)
+Test-NetConnection -ComputerName "dc01.empresa.com" -Port 389
+
+# Ver DNS actual configurado
+Get-DnsClientServerAddress -AddressFamily IPv4`, note:'Si falla la resolución DNS, configura primero el servidor DNS apuntando al DC de AD.'},
+      { title:'Configurar DNS para apuntar al DC', desc:'El equipo debe usar el controlador de dominio como servidor DNS primario.',
+        code:`# Cambiar DNS a la IP del controlador de dominio
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses ("192.168.1.10","192.168.1.11")
+
+# Verificar el cambio
+Get-DnsClientServerAddress -InterfaceAlias "Ethernet"
+
+# Probar resolución del dominio
+Resolve-DnsName "empresa.com"`, note:'Sustituye 192.168.1.10 por la IP real de tu controlador de dominio primario.'},
+      { title:'Unir el equipo al dominio', desc:'Ejecutar el cmdlet Add-Computer para unir el equipo al dominio con las credenciales de administrador.',
+        code:`# Unir al dominio (pedirá credenciales de administrador del dominio)
+Add-Computer -DomainName "empresa.com" -Credential (Get-Credential) -Restart
+
+# Si quieres especificar la OU destino
+Add-Computer -DomainName "empresa.com" \`
+  -Credential (Get-Credential) \`
+  -OUPath "OU=Equipos,OU=Madrid,DC=empresa,DC=com" \`
+  -Restart`, warning:'El equipo se reiniciará al finalizar. Guarda todo el trabajo antes de ejecutar este comando.'},
+      { title:'Verificar la unión al dominio', desc:'Tras reiniciar, comprueba que el equipo se ha unido correctamente al dominio.',
+        code:`# Ver el dominio actual del equipo
+(Get-WmiObject Win32_ComputerSystem).Domain
+
+# O con Get-ComputerInfo
+Get-ComputerInfo -Property CsDomain,CsDomainRole
+
+# Verificar en AD que el equipo existe
+Get-ADComputer -Identity $env:COMPUTERNAME`, note:'Si el comando devuelve el nombre de tu dominio, la unión fue exitosa.'},
+    ]
+  },
+  {
+    id:'create-ad-user', group:'Active Directory', icon:'👤', title:'Crear usuario en Active Directory',
+    subtitle:'Nuevo usuario con grupos y configuración', diff:'easy',
+    desc:'Proceso completo para crear un nuevo usuario en Active Directory, asignarlo a grupos, configurar su contraseña y enviar notificación.',
+    time:'~5 min', prereqs:'RSAT instalado, permisos de administrador en AD',
+    steps:[
+      { title:'Importar el módulo de Active Directory', desc:'Asegúrate de que el módulo de AD está disponible en tu sesión de PowerShell.',
+        code:`# Importar módulo
+Import-Module ActiveDirectory
+
+# Verificar que está disponible
+Get-Command -Module ActiveDirectory | Select -First 5`, note:'Si no está instalado, instala RSAT: Add-WindowsFeature RSAT-AD-PowerShell'},
+      { title:'Crear el usuario en AD', desc:'Crea la cuenta de usuario con todos los atributos necesarios.',
+        code:`# Definir parámetros del usuario
+$password = ConvertTo-SecureString "Bienvenido2024!" -AsPlainText -Force
+
+New-ADUser \`
+  -Name "Carlos Rodríguez" \`
+  -GivenName "Carlos" \`
+  -Surname "Rodríguez" \`
+  -SamAccountName "crodriguez" \`
+  -UserPrincipalName "crodriguez@empresa.com" \`
+  -Path "OU=Empleados,OU=Madrid,DC=empresa,DC=com" \`
+  -AccountPassword $password \`
+  -Enabled $true \`
+  -EmailAddress "carlos.rodriguez@empresa.com" \`
+  -Department "Tecnología" \`
+  -Title "Técnico de Sistemas" \`
+  -Company "Mi Empresa S.L." \`
+  -ChangePasswordAtLogon $true \`
+  -Description "Nuevo empleado - Alta $(Get-Date -Format 'dd/MM/yyyy')"`, warning:'La contraseña debe cumplir la política del dominio. Ajusta la OU a tu estructura real.'},
+      { title:'Añadir el usuario a los grupos necesarios', desc:'Asigna el nuevo usuario a los grupos de AD correspondientes a su perfil.',
+        code:`# Añadir a grupos básicos
+Add-ADGroupMember -Identity "VPN_Usuarios" -Members "crodriguez"
+Add-ADGroupMember -Identity "Impresoras_Madrid" -Members "crodriguez"
+Add-ADGroupMember -Identity "IT_Staff" -Members "crodriguez"
+
+# Verificar grupos del usuario
+Get-ADPrincipalGroupMembership -Identity "crodriguez" | Select Name,GroupScope,GroupCategory`},
+      { title:'Configurar buzón de correo (Exchange/M365)', desc:'Si usas Exchange On-premises o sincronizas con M365, habilita el buzón.',
+        code:`# Exchange On-Premises: habilitar buzón
+Enable-Mailbox -Identity "crodriguez" -Database "Mailbox Database"
+
+# M365 (con módulo ExchangeOnlineManagement)
+# Connect-ExchangeOnline -UserPrincipalName admin@empresa.com
+# El buzón se crea automáticamente con AD Sync (Azure AD Connect)
+
+# Verificar que el usuario existe y está habilitado
+Get-ADUser -Identity "crodriguez" -Properties Enabled,EmailAddress,MemberOf`, note:'Si usas Azure AD Connect, el usuario se sincronizará automáticamente a M365 en el próximo ciclo de sincronización.'},
+      { title:'Verificar la creación correcta', desc:'Comprueba que el usuario se ha creado correctamente con todos sus atributos.',
+        code:`# Ver todos los atributos del usuario
+Get-ADUser -Identity "crodriguez" -Properties * | Select Name,SamAccountName,EmailAddress,Department,Title,Enabled,DistinguishedName
+
+# Ver grupos
+(Get-ADPrincipalGroupMembership "crodriguez").Name | Sort`},
+    ]
+  },
+  {
+    id:'new-dns-zone', group:'DNS & Red', icon:'🌐', title:'Crear y configurar zona DNS',
+    subtitle:'Nueva zona primaria con registros esenciales', diff:'med',
+    desc:'Proceso para crear una nueva zona DNS primaria en Windows Server DNS y configurar los registros esenciales (A, MX, CNAME, TXT/SPF).',
+    time:'~15 min', prereqs:'Rol DNS Server instalado, permisos de administrador DNS',
+    steps:[
+      { title:'Verificar el rol DNS y crear la zona', desc:'Comprueba que el rol DNS está activo y crea la zona DNS primaria.',
+        code:`# Verificar que el servicio DNS está en ejecución
+Get-Service DNS
+
+# Ver zonas actuales
+Get-DnsServerZone | Select ZoneName,ZoneType,DynamicUpdate
+
+# Crear zona primaria integrada en AD
+Add-DnsServerPrimaryZone \`
+  -Name "midominio.com" \`
+  -ReplicationScope "Domain" \`
+  -DynamicUpdate "Secure" \`
+  -PassThru`, note:'ReplicationScope "Domain" replica la zona a todos los DC del dominio. Usa "Forest" para replicar a todos los DC del bosque.'},
+      { title:'Crear registros A principales', desc:'Añade los registros A (IPv4) para los servidores principales.',
+        code:`# Registro A para la web
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "www" -A -IPv4Address "1.2.3.4"
+
+# Registro A para el servidor de correo
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "mail" -A -IPv4Address "1.2.3.5"
+
+# Registro A para FTP
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "ftp" -A -IPv4Address "1.2.3.6"
+
+# Registro raíz (@)
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "@" -A -IPv4Address "1.2.3.4"
+
+# Verificar registros creados
+Get-DnsServerResourceRecord -ZoneName "midominio.com" -RRType A`},
+      { title:'Crear registros MX (correo)', desc:'Configura los registros MX para el enrutamiento del correo electrónico.',
+        code:`# Registro MX principal
+Add-DnsServerResourceRecord -ZoneName "midominio.com" \`
+  -Name "@" -MX \`
+  -MailExchange "mail.midominio.com" \`
+  -Preference 10
+
+# MX de respaldo
+Add-DnsServerResourceRecord -ZoneName "midominio.com" \`
+  -Name "@" -MX \`
+  -MailExchange "mail2.midominio.com" \`
+  -Preference 20
+
+# Verificar MX
+Get-DnsServerResourceRecord -ZoneName "midominio.com" -RRType MX`},
+      { title:'Crear registros CNAME y TXT/SPF', desc:'Añade aliases y registros de autenticación de correo.',
+        code:`# CNAME para webmail
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "webmail" -CName -HostNameAlias "mail.midominio.com"
+
+# CNAME para autodiscover (Exchange/Outlook)
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "autodiscover" -CName -HostNameAlias "mail.midominio.com"
+
+# Registro TXT / SPF
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "@" -Txt \`
+  -DescriptiveText "v=spf1 mx a ip4:1.2.3.4 -all"
+
+# Registro DMARC
+Add-DnsServerResourceRecord -ZoneName "midominio.com" -Name "_dmarc" -Txt \`
+  -DescriptiveText "v=DMARC1; p=quarantine; rua=mailto:dmarc@midominio.com"
+
+# Ver todos los registros de la zona
+Get-DnsServerResourceRecord -ZoneName "midominio.com" | Select HostName,RecordType,RecordData`},
+      { title:'Crear zona de resolución inversa', desc:'Configura la zona DNS inversa para resolución PTR (IP → nombre).',
+        code:`# Crear zona inversa para red 1.2.3.x
+Add-DnsServerPrimaryZone -NetworkID "1.2.3.0/24" -ReplicationScope "Domain" -DynamicUpdate "Secure"
+
+# Añadir registro PTR
+Add-DnsServerResourceRecord -ZoneName "3.2.1.in-addr.arpa" -Name "4" -Ptr -PtrDomainName "www.midominio.com"
+Add-DnsServerResourceRecord -ZoneName "3.2.1.in-addr.arpa" -Name "5" -Ptr -PtrDomainName "mail.midominio.com"
+
+# Verificar
+Get-DnsServerResourceRecord -ZoneName "3.2.1.in-addr.arpa" -RRType PTR`},
+    ]
+  },
+  {
+    id:'shared-folder', group:'Almacenamiento', icon:'📁', title:'Crear carpeta compartida en red',
+    subtitle:'SMB share con permisos granulares', diff:'easy',
+    desc:'Proceso para crear una carpeta compartida en red con permisos de SMB y NTFS correctamente configurados.',
+    time:'~10 min', prereqs:'Permisos de administrador local',
+    steps:[
+      { title:'Crear la carpeta y estructura', desc:'Crea la carpeta local que se va a compartir.',
+        code:`# Crear la carpeta
+New-Item -ItemType Directory -Path "C:\\Compartidos\\Departamento_IT"
+
+# Crear subcarpetas
+New-Item -ItemType Directory -Path "C:\\Compartidos\\Departamento_IT\\Privado"
+New-Item -ItemType Directory -Path "C:\\Compartidos\\Departamento_IT\\Publico"
+
+# Verificar
+Get-ChildItem "C:\\Compartidos\\"`},
+      { title:'Configurar permisos NTFS', desc:'Establece los permisos de seguridad a nivel del sistema de archivos.',
+        code:`# Desactivar herencia y copiar permisos actuales
+$acl = Get-Acl "C:\\Compartidos\\Departamento_IT"
+$acl.SetAccessRuleProtection($true, $true)
+
+# Añadir permiso de control total para Administradores
+$rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "Administradores","FullControl","ContainerInherit,ObjectInherit","None","Allow")
+$acl.AddAccessRule($rule)
+
+# Añadir permiso de modificación para el grupo IT
+$rule2 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "EMPRESA\\GrupoIT","Modify","ContainerInherit,ObjectInherit","None","Allow")
+$acl.AddAccessRule($rule2)
+
+# Permiso de lectura para Usuarios del dominio
+$rule3 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "EMPRESA\\Domain Users","ReadAndExecute","ContainerInherit,ObjectInherit","None","Allow")
+$acl.AddAccessRule($rule3)
+
+Set-Acl "C:\\Compartidos\\Departamento_IT" $acl
+
+# Verificar
+(Get-Acl "C:\\Compartidos\\Departamento_IT").Access | Select IdentityReference,FileSystemRights,AccessControlType`},
+      { title:'Crear el recurso compartido SMB', desc:'Comparte la carpeta en la red con los permisos de SMB apropiados.',
+        code:`# Crear el share SMB
+New-SmbShare \`
+  -Name "IT_Dpto" \`
+  -Path "C:\\Compartidos\\Departamento_IT" \`
+  -Description "Carpeta compartida del departamento IT" \`
+  -FullAccess "Administradores" \`
+  -ChangeAccess "EMPRESA\\GrupoIT" \`
+  -ReadAccess "EMPRESA\\Domain Users" \`
+  -FolderEnumerationMode "AccessBased"  # Solo ven lo que tienen acceso
+
+# Verificar
+Get-SmbShare -Name "IT_Dpto" | Format-List`, note:'FolderEnumerationMode AccessBased hace que los usuarios solo vean las subcarpetas a las que tienen acceso.'},
+      { title:'Verificar el acceso desde un cliente', desc:'Comprueba que el recurso compartido es accesible desde la red.',
+        code:`# Ver todos los shares del servidor
+Get-SmbShare | Select Name,Path,Description
+
+# Ver sesiones activas al share
+Get-SmbSession | Select ClientComputerName,ClientUserName,NumOpens
+
+# Ver archivos abiertos
+Get-SmbOpenFile | Select ClientComputerName,ClientUserName,Path
+
+# Probar acceso desde el mismo servidor
+Test-Path "\\\\$env:COMPUTERNAME\\IT_Dpto"`},
+    ]
+  },
+  {
+    id:'gpo-desktop', group:'Directivas de Grupo', icon:'🖥️', title:'Crear GPO de configuración de escritorio',
+    subtitle:'Fondo corporativo y restricciones de usuario', diff:'med',
+    desc:'Crear y vincular una GPO para establecer un fondo de escritorio corporativo, deshabilitar el panel de control para usuarios y configurar proxy.',
+    time:'~20 min', prereqs:'Módulo GroupPolicy, permisos de admin de GPO',
+    steps:[
+      { title:'Crear la GPO', desc:'Crea un nuevo objeto de directiva de grupo.',
+        code:`# Importar módulo
+Import-Module GroupPolicy
+
+# Crear GPO nueva
+New-GPO -Name "Escritorio_Corporativo" -Comment "Fondo y restricciones de usuario - Creada $(Get-Date -Format 'dd/MM/yyyy')"
+
+# Ver GPOs actuales
+Get-GPO -All | Select DisplayName,CreationTime,GpoStatus`},
+      { title:'Configurar fondo de escritorio', desc:'Establece el fondo de escritorio corporativo mediante la GPO.',
+        code:`# Configurar ruta del fondo (debe ser accesible para todos los usuarios)
+# El fondo debe estar en un recurso compartido de red o en SYSVOL
+
+# Configurar el valor de registro que establece el fondo
+Set-GPRegistryValue -Name "Escritorio_Corporativo" \`
+  -Key "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" \`
+  -ValueName "Wallpaper" \`
+  -Type String \`
+  -Value "\\\\dc01\\sysvol\\empresa.com\\fondo_corporativo.jpg"
+
+# Forzar tipo de fondo (0=centrado, 2=estirando, 10=relleno)
+Set-GPRegistryValue -Name "Escritorio_Corporativo" \`
+  -Key "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" \`
+  -ValueName "WallpaperStyle" \`
+  -Type String -Value "10"`, note:'Copia el archivo de imagen a \\\\dc01\\NETLOGON\\ para que sea accesible por todos los clientes del dominio.'},
+      { title:'Restricciones del Panel de Control', desc:'Deshabilita el acceso al Panel de Control para usuarios estándar.',
+        code:`# Deshabilitar Panel de Control para usuarios
+Set-GPRegistryValue -Name "Escritorio_Corporativo" \`
+  -Key "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer" \`
+  -ValueName "NoControlPanel" \`
+  -Type DWord -Value 1
+
+# Deshabilitar acceso a configuración de Windows
+Set-GPRegistryValue -Name "Escritorio_Corporativo" \`
+  -Key "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer" \`
+  -ValueName "NoSetFolders" \`
+  -Type DWord -Value 1`},
+      { title:'Vincular la GPO a la OU de usuarios', desc:'Vincula la GPO a la OU donde están los usuarios que deben recibirla.',
+        code:`# Vincular al contenedor de usuarios
+New-GPLink -Name "Escritorio_Corporativo" \`
+  -Target "OU=Empleados,DC=empresa,DC=com" \`
+  -LinkEnabled Yes \`
+  -Enforced No
+
+# Ver vinculaciones de la GPO
+Get-GPO -Name "Escritorio_Corporativo" | Get-GPOReport -ReportType HTML -Path "C:\\gpo_report.html"
+
+# Forzar actualización en todos los equipos de la OU
+Get-ADComputer -Filter * -SearchBase "OU=Equipos,DC=empresa,DC=com" | ForEach-Object {
+    Invoke-GPUpdate -Computer $_.Name -Force -RandomDelayInMinutes 0
+}`},
+    ]
+  },
+  {
+    id:'remote-inventory', group:'Inventario & Monitorización', icon:'📊', title:'Inventario remoto de equipos',
+    subtitle:'Hardware, SO y software de múltiples PCs', diff:'med',
+    desc:'Script para recopilar información de hardware, software y configuración de múltiples equipos del dominio y exportar a CSV/Excel.',
+    time:'~15 min', prereqs:'WinRM habilitado en equipos remotos, permisos de admin',
+    steps:[
+      { title:'Habilitar WinRM en los equipos', desc:'Asegúrate de que WinRM está habilitado en los equipos remotos.',
+        code:`# Habilitar WinRM localmente
+Enable-PSRemoting -Force
+
+# Habilitar WinRM en equipos remotos vía GPO o PSExec
+# O con Invoke-Command si ya tienes acceso:
+$equipos = (Get-ADComputer -Filter * -SearchBase "OU=Equipos,DC=empresa,DC=com").Name
+Invoke-Command -ComputerName $equipos -ScriptBlock { Enable-PSRemoting -Force } -Credential (Get-Credential)
+
+# Verificar conectividad
+$equipos | ForEach-Object { 
+    $ok = Test-WSMan $_ -ErrorAction SilentlyContinue
+    [PSCustomObject]@{Equipo=$_; WinRM=if($ok){"OK"}else{"FAIL"}}
+}`},
+      { title:'Recopilar información de hardware', desc:'Obtén datos de hardware de todos los equipos remotamente.',
+        code:`$equipos = "PC01","PC02","SRV01","SRV02"  # O desde Get-ADComputer
+
+$inventario = Invoke-Command -ComputerName $equipos -ScriptBlock {
+    $os  = Get-CimInstance Win32_OperatingSystem
+    $cpu = Get-CimInstance Win32_Processor | Select -First 1
+    $ram = (Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum
+    $dis = Get-CimInstance Win32_LogicalDisk | Where-Object {$_.DriveType -eq 3} | 
+           Select DeviceID,@{N="TotalGB";E={[math]::Round($_.Size/1GB,1)}},@{N="LibreGB";E={[math]::Round($_.FreeSpace/1GB,1)}}
+    
+    [PSCustomObject]@{
+        Equipo       = $env:COMPUTERNAME
+        Fabricante   = (Get-CimInstance Win32_ComputerSystem).Manufacturer
+        Modelo       = (Get-CimInstance Win32_ComputerSystem).Model
+        SO           = $os.Caption
+        Build        = $os.BuildNumber
+        CPU          = $cpu.Name
+        Nucleos      = $cpu.NumberOfCores
+        RAM_GB       = [math]::Round($ram / 1GB, 1)
+        UltimoArranque = $os.LastBootUpTime
+        Disco_C_Libre  = ($dis | Where-Object DeviceID -eq "C:").LibreGB
+    }
+} -Credential (Get-Credential)
+
+$inventario | Export-Csv "C:\\inventario_hardware.csv" -NoTypeInformation -Encoding UTF8
+Write-Host "Inventario guardado en C:\\inventario_hardware.csv" -ForegroundColor Green`},
+      { title:'Recopilar software instalado', desc:'Lista el software instalado en los equipos remotos.',
+        code:`$software = Invoke-Command -ComputerName $equipos -ScriptBlock {
+    $paths = @(
+        "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*",
+        "HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*"
+    )
+    Get-ItemProperty $paths | Where-Object DisplayName | Select \`
+        @{N="Equipo";E={$env:COMPUTERNAME}},
+        DisplayName, DisplayVersion, Publisher, InstallDate
+} -Credential (Get-Credential)
+
+$software | Export-Csv "C:\\inventario_software.csv" -NoTypeInformation -Encoding UTF8
+Write-Host "Software exportado: $($software.Count) registros" -ForegroundColor Green`},
+      { title:'Generar informe consolidado', desc:'Consolida toda la información y genera un informe HTML.',
+        code:`# Generar informe HTML básico
+$html = @"
+<!DOCTYPE html><html><head><meta charset='UTF-8'>
+<style>body{font-family:Arial;} table{border-collapse:collapse;width:100%} 
+th,td{border:1px solid #ccc;padding:8px;text-align:left} th{background:#2c3e50;color:white}</style></head>
+<body><h1>Inventario de Equipos - $(Get-Date -Format 'dd/MM/yyyy')</h1>
+$($inventario | ConvertTo-Html -Fragment)
+</body></html>
+"@
+
+$html | Out-File "C:\\inventario.html" -Encoding UTF8
+Start-Process "C:\\inventario.html"
+Write-Host "Informe HTML generado" -ForegroundColor Green`},
+    ]
+  },
+  {
+    id:'backup-script', group:'Backup & Recuperación', icon:'💾', title:'Script de backup automático',
+    subtitle:'Copia de seguridad con tarea programada', diff:'med',
+    desc:'Crear un script de PowerShell para backup automático de carpetas críticas con rotación de copias antiguas y notificación por email.',
+    time:'~20 min', prereqs:'Permisos de escritura en destino de backup',
+    steps:[
+      { title:'Crear el script de backup', desc:'Escribe el script principal de backup con gestión de errores y log.',
+        code:`# Crear el script en C:\\Scripts\\backup.ps1
+$scriptContent = @'
+param(
+    [string]$Origen   = "C:\\Datos",
+    [string]$Destino  = "D:\\Backups",
+    [int]$DiasCopias  = 30
+)
+
+$fecha    = Get-Date -Format "yyyy-MM-dd_HHmm"
+$carpeta  = Join-Path $Destino "Backup_$fecha"
+$logFile  = Join-Path $Destino "backup.log"
+
+function Log($msg) {
+    $entry = "$(Get-Date -Format 'dd/MM/yyyy HH:mm:ss') - $msg"
+    Add-Content -Path $logFile -Value $entry
+    Write-Host $entry
+}
+
+try {
+    Log "=== INICIO BACKUP ==="
+    Log "Origen: $Origen | Destino: $carpeta"
+
+    # Copiar archivos
+    Copy-Item -Path $Origen -Destination $carpeta -Recurse -Force
+    $total = (Get-ChildItem $carpeta -Recurse -File | Measure-Object Length -Sum).Sum
+    Log "Backup completado. Tamaño: $([math]::Round($total/1MB,1)) MB"
+
+    # Eliminar backups antiguos
+    $antiguos = Get-ChildItem $Destino -Directory | Where-Object {$_.CreationTime -lt (Get-Date).AddDays(-$DiasCopias)}
+    foreach ($dir in $antiguos) {
+        Remove-Item $dir.FullName -Recurse -Force
+        Log "Eliminado backup antiguo: $($dir.Name)"
+    }
+
+    Log "=== BACKUP FINALIZADO OK ==="
+} catch {
+    Log "ERROR CRITICO: $($_.Exception.Message)"
+    exit 1
+}
+'@
+
+# Crear directorio y guardar script
+New-Item -ItemType Directory -Path "C:\\Scripts" -Force | Out-Null
+$scriptContent | Out-File "C:\\Scripts\\backup.ps1" -Encoding UTF8
+Write-Host "Script creado en C:\\Scripts\\backup.ps1" -ForegroundColor Green`},
+      { title:'Probar el script manualmente', desc:'Ejecuta el script una vez para verificar que funciona correctamente.',
+        code:`# Crear directorio de prueba
+New-Item -ItemType Directory "C:\\Datos\\Prueba" -Force
+"Archivo de prueba" | Out-File "C:\\Datos\\Prueba\\test.txt"
+New-Item -ItemType Directory "D:\\Backups" -Force
+
+# Ejecutar el script
+& "C:\\Scripts\\backup.ps1" -Origen "C:\\Datos" -Destino "D:\\Backups" -DiasCopias 30
+
+# Verificar resultado
+Get-ChildItem "D:\\Backups" | Select Name,CreationTime
+Get-Content "D:\\Backups\\backup.log"`},
+      { title:'Crear la tarea programada', desc:'Programa el backup para que se ejecute automáticamente cada noche.',
+        code:`# Acción: ejecutar PowerShell con el script
+$accion = New-ScheduledTaskAction \`
+  -Execute "powershell.exe" \`
+  -Argument "-NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\\Scripts\\backup.ps1"
+
+# Disparador: todos los días a las 2:00 AM
+$trigger = New-ScheduledTaskTrigger -Daily -At "02:00"
+
+# Configuración: reiniciar si falla, ejecutar aunque no haya usuario
+$settings = New-ScheduledTaskSettingsSet \`
+  -RestartCount 3 \`
+  -RestartInterval (New-TimeSpan -Minutes 10) \`
+  -ExecutionTimeLimit (New-TimeSpan -Hours 2) \`
+  -RunOnlyIfNetworkAvailable $false
+
+# Registrar la tarea (como SYSTEM para no necesitar contraseña guardada)
+Register-ScheduledTask \`
+  -TaskName "Backup Nocturno" \`
+  -TaskPath "\\Empresa\\" \`
+  -Action $accion \`
+  -Trigger $trigger \`
+  -Settings $settings \`
+  -RunLevel Highest \`
+  -User "SYSTEM" \`
+  -Force
+
+Write-Host "Tarea programada creada" -ForegroundColor Green`},
+      { title:'Verificar la tarea y ejecutar prueba', desc:'Confirma que la tarea está registrada y ejecútala manualmente para probar.',
+        code:`# Ver la tarea
+Get-ScheduledTask -TaskName "Backup Nocturno" | Format-List
+
+# Ejecutar ahora para probar
+Start-ScheduledTask -TaskName "Backup Nocturno" -TaskPath "\\Empresa\\"
+
+# Esperar y ver el resultado
+Start-Sleep -Seconds 5
+Get-ScheduledTaskInfo -TaskName "Backup Nocturno" -TaskPath "\\Empresa\\" | Select LastRunTime,LastTaskResult,NextRunTime
+
+# Ver log
+Get-Content "D:\\Backups\\backup.log" -Tail 20`},
+    ]
+  },
+  {
+    id:'reset-password', group:'Active Directory', icon:'🔑', title:'Restablecer contraseña de usuario AD',
+    subtitle:'Reset seguro con desbloqueo y validación', diff:'easy',
+    desc:'Proceso seguro para restablecer la contraseña de un usuario de Active Directory, desbloquear la cuenta y forzar cambio en el próximo inicio de sesión.',
+    time:'~3 min', prereqs:'Permisos de administración en AD',
+    steps:[
+      { title:'Verificar el estado de la cuenta', desc:'Antes del reset, comprueba el estado actual de la cuenta.',
+        code:`# Ver estado del usuario
+Get-ADUser -Identity "jdoe" -Properties LockedOut,PasswordExpired,Enabled,LastLogonDate,PasswordLastSet | 
+  Select Name,Enabled,LockedOut,PasswordExpired,LastLogonDate,PasswordLastSet
+
+# Ver intentos fallidos recientes
+Get-WinEvent -FilterHashtable @{LogName="Security";Id=4740} -MaxEvents 20 | 
+  Where-Object {$_.Message -like "*jdoe*"} | Select TimeCreated,Message`},
+      { title:'Desbloquear la cuenta si es necesario', desc:'Si la cuenta está bloqueada, desbloquéala antes del reset.',
+        code:`# Desbloquear cuenta
+Unlock-ADAccount -Identity "jdoe"
+
+# Verificar desbloqueo
+(Get-ADUser -Identity "jdoe" -Properties LockedOut).LockedOut  # Debe ser False`, note:'Una cuenta puede bloquearse sin estar deshabilitada. Asegúrate de desbloquearla si LockedOut es True.'},
+      { title:'Restablecer la contraseña', desc:'Aplica la nueva contraseña temporal y fuerza cambio en el próximo login.',
+        code:`# Nueva contraseña temporal
+$newPass = ConvertTo-SecureString "Temporal@2024!" -AsPlainText -Force
+
+# Restablecer contraseña
+Set-ADAccountPassword -Identity "jdoe" -NewPassword $newPass -Reset
+
+# Forzar cambio en próximo inicio de sesión
+Set-ADUser -Identity "jdoe" -ChangePasswordAtLogon $true
+
+# Asegurarse de que la cuenta está habilitada
+Enable-ADAccount -Identity "jdoe"
+
+# Confirmar todo
+Get-ADUser -Identity "jdoe" -Properties LockedOut,Enabled,PasswordExpired | 
+  Select Name,Enabled,LockedOut,PasswordExpired`, warning:'Comunica la contraseña temporal al usuario por un canal seguro (llamada telefónica, no por email).'},
+    ]
+  },
+  {
+    id:'winrm-setup', group:'Remoto & WinRM', icon:'🔗', title:'Configurar WinRM para gestión remota',
+    subtitle:'Habilitar PS Remoting seguro en la red', diff:'hard',
+    desc:'Configurar WinRM (Windows Remote Management) de forma segura para permitir la gestión remota de PowerShell con HTTPS.',
+    time:'~30 min', prereqs:'Permisos de administrador, certificado SSL o capacidad de crear uno',
+    steps:[
+      { title:'Habilitar WinRM básico', desc:'Habilita WinRM en el servidor con la configuración básica.',
+        code:`# Habilitar WinRM (HTTP, puerto 5985)
+Enable-PSRemoting -Force
+
+# Ver configuración actual
+winrm get winrm/config/service
+
+# Ver listeners activos
+Get-WSManInstance -ResourceURI winrm/config/Listener -SelectorSet @{Transport="HTTP";Address="*"}
+
+# Verificar el firewall
+Get-NetFirewallRule | Where-Object {$_.DisplayName -like "*Windows Remote*"} | Select DisplayName,Enabled`, note:'HTTP (5985) es aceptable en redes internas seguras. Para producción o redes menos confiables, usa HTTPS (5986).'},
+      { title:'Configurar hosts de confianza', desc:'Añade los equipos autorizados a la lista de hosts de confianza.',
+        code:`# Ver hosts de confianza actuales
+Get-Item WSMan:\\localhost\\Client\\TrustedHosts
+
+# Añadir equipos específicos (separados por coma)
+Set-Item WSMan:\\localhost\\Client\\TrustedHosts -Value "PC01,PC02,192.168.1.*" -Force
+
+# O permitir todos (solo en entornos de laboratorio)
+# Set-Item WSMan:\\localhost\\Client\\TrustedHosts -Value "*" -Force
+
+# Verificar
+Get-Item WSMan:\\localhost\\Client\\TrustedHosts`, warning:'Usar "*" para TrustedHosts solo en laboratorio. En producción, especifica siempre los hosts exactos.'},
+      { title:'Habilitar WinRM con HTTPS (recomendado)', desc:'Configura WinRM sobre HTTPS para comunicación cifrada y más segura.',
+        code:`# Crear certificado autofirmado (o usa uno de tu CA corporativa)
+$cert = New-SelfSignedCertificate \`
+  -DnsName $env:COMPUTERNAME \`
+  -CertStoreLocation Cert:\\LocalMachine\\My \`
+  -NotAfter (Get-Date).AddYears(5)
+
+# Crear listener HTTPS
+New-WSManInstance -ResourceURI winrm/config/Listener \`
+  -SelectorSet @{Transport="HTTPS"; Address="*"} \`
+  -ValueSet @{Hostname=$env:COMPUTERNAME; CertificateThumbprint=$cert.Thumbprint}
+
+# Abrir puerto 5986 en el firewall
+New-NetFirewallRule -DisplayName "WinRM HTTPS" -Direction Inbound \`
+  -Protocol TCP -LocalPort 5986 -Action Allow
+
+# Conectar usando HTTPS desde cliente:
+# Enter-PSSession -ComputerName "Servidor01" -UseSSL -Credential (Get-Credential)
+Write-Host "Thumbprint: $($cert.Thumbprint)" -ForegroundColor Cyan`},
+      { title:'Probar la conectividad remota', desc:'Verifica que WinRM funciona correctamente desde un equipo cliente.',
+        code:`# Desde el equipo cliente, probar conectividad
+Test-WSMan -ComputerName "Servidor01"
+
+# Probar con credenciales
+Test-WSMan -ComputerName "Servidor01" -Credential (Get-Credential) -Authentication Negotiate
+
+# Abrir sesión remota de prueba
+Enter-PSSession -ComputerName "Servidor01" -Credential (Get-Credential)
+# Una vez dentro:
+hostname
+$PSVersionTable
+Exit-PSSession
+
+# Ejecutar comando remoto
+Invoke-Command -ComputerName "Servidor01" -ScriptBlock { Get-Date; hostname } -Credential (Get-Credential)`},
+    ]
+  },
+  {
+    id:'monitor-events', group:'Monitorización & Seguridad', icon:'🔍', title:'Monitorizar eventos de seguridad',
+    subtitle:'Detectar logins fallidos y actividad sospechosa', diff:'med',
+    desc:'Configurar monitorización del registro de eventos de seguridad para detectar intentos de acceso fallidos, bloqueos de cuentas y actividad anómala.',
+    time:'~15 min', prereqs:'Acceso a logs de seguridad (admin), auditoría habilitada',
+    steps:[
+      { title:'Verificar que la auditoría está habilitada', desc:'Comprueba que Windows está registrando los eventos de seguridad necesarios.',
+        code:`# Ver política de auditoría actual
+auditpol /get /category:*
+
+# Habilitar auditoría de inicio de sesión (éxito y fracaso)
+auditpol /set /subcategory:"Logon" /success:enable /failure:enable
+auditpol /set /subcategory:"Account Lockout" /success:enable /failure:enable
+auditpol /set /subcategory:"User Account Management" /success:enable /failure:enable
+
+# Verificar cambios
+auditpol /get /subcategory:"Logon"`, note:'Los eventos de ID 4624 (login OK) y 4625 (login fallido) son los más importantes para monitorizar.'},
+      { title:'Consultar intentos de login fallidos', desc:'Obtén los intentos de inicio de sesión fallidos de las últimas horas.',
+        code:`# Logins fallidos en las últimas 24 horas
+$desde = (Get-Date).AddHours(-24)
+$eventos = Get-WinEvent -FilterHashtable @{
+    LogName   = "Security"
+    Id        = 4625
+    StartTime = $desde
+} -MaxEvents 500 -ErrorAction SilentlyContinue
+
+# Agrupar por cuenta atacada
+$eventos | ForEach-Object {
+    $xml = [xml]$_.ToXml()
+    [PSCustomObject]@{
+        Tiempo   = $_.TimeCreated
+        Usuario  = $xml.Event.EventData.Data | Where-Object Name -eq "TargetUserName" | Select-Object -ExpandProperty "#text"
+        IP       = $xml.Event.EventData.Data | Where-Object Name -eq "IpAddress" | Select-Object -ExpandProperty "#text"
+        Equipo   = $xml.Event.EventData.Data | Where-Object Name -eq "WorkstationName" | Select-Object -ExpandProperty "#text"
+    }
+} | Group-Object Usuario | Sort-Object Count -Descending | Select Name,Count`},
+      { title:'Detectar cuentas bloqueadas', desc:'Identifica qué cuentas se han bloqueado y desde dónde.',
+        code:`# Cuentas bloqueadas hoy (evento 4740)
+Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4740; StartTime=(Get-Date).Date} |
+  ForEach-Object {
+    $xml = [xml]$_.ToXml()
+    [PSCustomObject]@{
+        Tiempo   = $_.TimeCreated
+        Usuario  = $xml.Event.EventData.Data | Where-Object Name -eq "TargetUserName" | Select-Object -ExpandProperty "#text"
+        Origen   = $xml.Event.EventData.Data | Where-Object Name -eq "CallerComputerName" | Select-Object -ExpandProperty "#text"
+    }
+  }
+
+# Ver usuarios actualmente bloqueados en AD
+Search-ADAccount -LockedOut | Select Name,SamAccountName,LockedOut,LastLogonDate`},
+      { title:'Crear alerta automática por email', desc:'Script que envía un email cuando se detectan múltiples fallos de login.',
+        code:`# Script de alerta: guardar en C:\\Scripts\\alerta_logins.ps1
+$umbral = 5  # Alertar si hay más de 5 fallos en 15 minutos
+$desde  = (Get-Date).AddMinutes(-15)
+
+$fallos = Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4625; StartTime=$desde} -ErrorAction SilentlyContinue
+
+if ($fallos.Count -ge $umbral) {
+    $asunto = "ALERTA: $($fallos.Count) intentos de login fallidos en los últimos 15 min"
+    $cuerpo = "Servidor: $env:COMPUTERNAME\`nFecha: $(Get-Date)\`nIntentos: $($fallos.Count)"
+    
+    Send-MailMessage \`
+      -To "admin@empresa.com" \`
+      -From "alertas@empresa.com" \`
+      -Subject $asunto \`
+      -Body $cuerpo \`
+      -SmtpServer "mail.empresa.com"
+    
+    Write-Host "ALERTA enviada: $($fallos.Count) intentos fallidos" -ForegroundColor Red
+}
+
+# Crear tarea programada para ejecutar cada 15 minutos
+$accion  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-File C:\\Scripts\\alerta_logins.ps1"
+$trigger = New-ScheduledTaskTrigger -RepetitionInterval (New-TimeSpan -Minutes 15) -Once -At (Get-Date)
+Register-ScheduledTask -TaskName "Alerta Login Fallidos" -Action $accion -Trigger $trigger -RunLevel Highest -User "SYSTEM" -Force`},
+    ]
+  },
+  {
+    id:'disk-cleanup', group:'Mantenimiento', icon:'🧹', title:'Limpieza y gestión de disco',
+    subtitle:'Liberar espacio y reorganizar almacenamiento', diff:'easy',
+    desc:'Scripts para identificar archivos que ocupan mucho espacio, limpiar logs antiguos, carpetas temporales y gestionar el espacio en disco de forma automatizada.',
+    time:'~10 min', prereqs:'Permisos de administrador',
+    steps:[
+      { title:'Analizar uso de disco', desc:'Identifica qué ocupa más espacio en el disco.',
+        code:`# Top 20 archivos más grandes en C:\
+Get-ChildItem -Path "C:\\" -Recurse -File -ErrorAction SilentlyContinue |
+  Sort-Object Length -Descending |
+  Select -First 20 FullName,@{N="MB";E={[math]::Round($_.Length/1MB,1)}} |
+  Format-Table -AutoSize
+
+# Espacio por carpetas de primer nivel
+Get-ChildItem "C:\\" -Directory | ForEach-Object {
+    $size = (Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+    [PSCustomObject]@{ Carpeta=$_.Name; GB=[math]::Round($size/1GB,2) }
+} | Sort-Object GB -Descending | Format-Table`},
+      { title:'Limpiar archivos temporales', desc:'Elimina archivos temporales del sistema y de usuarios.',
+        code:`# Vaciar carpeta Temp del sistema
+Remove-Item "C:\\Windows\\Temp\\*" -Recurse -Force -ErrorAction SilentlyContinue
+Write-Host "Temp sistema limpiado" -ForegroundColor Green
+
+# Vaciar carpeta Temp del usuario actual
+Remove-Item "$env:TEMP\\*" -Recurse -Force -ErrorAction SilentlyContinue
+Write-Host "Temp usuario limpiado" -ForegroundColor Green
+
+# Limpiar Prefetch (puede requerir reinicio de servicio)
+Remove-Item "C:\\Windows\\Prefetch\\*" -Force -ErrorAction SilentlyContinue
+
+# Limpiar logs de Windows Update
+Stop-Service wuauserv -Force -ErrorAction SilentlyContinue
+Remove-Item "C:\\Windows\\SoftwareDistribution\\Download\\*" -Recurse -Force -ErrorAction SilentlyContinue
+Start-Service wuauserv
+
+# Ver espacio liberado
+Get-Volume C | Select DriveLetter,@{N="Libre_GB";E={[math]::Round($_.SizeRemaining/1GB,2)}}`},
+      { title:'Rotar y comprimir logs antiguos', desc:'Gestiona los archivos de log para evitar que crezcan indefinidamente.',
+        code:`# Función para rotar logs
+function Rotate-Logs {
+    param([string]$LogPath, [int]$DaysOld = 30, [string]$ArchivePath)
+    
+    $antiguos = Get-ChildItem $LogPath -Filter "*.log" -Recurse |
+                Where-Object {$_.LastWriteTime -lt (Get-Date).AddDays(-$DaysOld)}
+    
+    if ($ArchivePath) {
+        # Comprimir y archivar
+        New-Item $ArchivePath -ItemType Directory -Force | Out-Null
+        $antiguos | ForEach-Object {
+            Compress-Archive -Path $_.FullName -DestinationPath (Join-Path $ArchivePath "$($_.BaseName).zip") -Force
+            Remove-Item $_.FullName -Force
+        }
+        Write-Host "Archivados $($antiguos.Count) logs en $ArchivePath" -ForegroundColor Cyan
+    } else {
+        # Eliminar directamente
+        $antiguos | Remove-Item -Force
+        Write-Host "Eliminados $($antiguos.Count) logs antiguos" -ForegroundColor Yellow
+    }
+}
+
+# Uso
+Rotate-Logs -LogPath "C:\\Windows\\Logs" -DaysOld 30 -ArchivePath "D:\\LogsArchivo"
+Rotate-Logs -LogPath "C:\\inetpub\\logs" -DaysOld 7`},
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let currentTab     = 'commands';
+let currentCat     = 'ad';
+let currentCmd     = null;
+let currentTask    = null;
+let searchQuery    = '';
+let completedSteps = {};
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+function init() {
+  buildSidebar();
+  buildTasksList();
+  renderCmdList();
+  document.getElementById('search-input').addEventListener('input', e => {
+    searchQuery = e.target.value.toLowerCase();
+    renderCmdList();
+    if (currentTab === 'tasks') filterTasksList();
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  TAB SWITCHER
+// ══════════════════════════════════════════════════════
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='commands')||(i===1&&tab==='tasks')));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(tab + '-view').classList.add('active');
+  document.getElementById('sidebar').style.display = tab === 'commands' ? '' : 'none';
+}
+
+// ══════════════════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════════════════
+function buildSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '<div class="sidebar-label">Categorías</div>';
+  CATEGORIES.forEach(cat => {
+    const count = COMMANDS.filter(c => c.cat === cat.id).length;
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat.id === currentCat ? ' active' : '');
+    btn.innerHTML = `<span class="cat-dot ${cat.dot}"></span>${cat.label}<span class="count">${count}</span>`;
+    btn.onclick = () => selectCategory(cat.id);
+    sb.appendChild(btn);
+  });
+}
+
+function selectCategory(id) {
+  currentCat = id;
+  searchQuery = '';
+  document.getElementById('search-input').value = '';
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.cat-btn')[CATEGORIES.findIndex(c=>c.id===id)].classList.add('active');
+  renderCmdList();
+}
+
+// ══════════════════════════════════════════════════════
+//  COMMAND LIST
+// ══════════════════════════════════════════════════════
+function renderCmdList() {
+  const list = document.getElementById('cmd-list');
+  let cmds = searchQuery
+    ? COMMANDS.filter(c => c.name.toLowerCase().includes(searchQuery) || c.desc.toLowerCase().includes(searchQuery) || c.short.toLowerCase().includes(searchQuery))
+    : COMMANDS.filter(c => c.cat === currentCat);
+
+  if (cmds.length === 0) {
+    list.innerHTML = `<div class="no-results">Sin resultados para "${searchQuery}"</div>`;
+    return;
+  }
+
+  list.innerHTML = cmds.map(cmd => {
+    const catInfo = CATEGORIES.find(c => c.id === cmd.cat);
+    const highlight = q => q ? cmd.name.replace(new RegExp(searchQuery,'gi'), m=>`<mark>${m}</mark>`) : cmd.name;
+    return `<div class="cmd-item${currentCmd===cmd.id?' active':''}" onclick="selectCmd('${cmd.id}')">
+      <div class="cmd-name">${highlight(searchQuery)}</div>
+      <div class="cmd-short">${cmd.short}</div>
+      ${searchQuery ? `<span class="cmd-tag bg-${catInfo?.color||'cyan'}">${catInfo?.label||cmd.cat}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function selectCmd(id) {
+  currentCmd = id;
+  renderCmdList();
+  const cmd = COMMANDS.find(c => c.id === id);
+  if (!cmd) return;
+  const catInfo = CATEGORIES.find(c => c.id === cmd.cat);
+  const detail = document.getElementById('cmd-detail');
+  detail.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-cmd">${cmd.name}</div>
+      <div class="detail-desc">${cmd.desc}</div>
+      <div class="detail-tags">
+        <span class="badge bg-${catInfo?.color||'cyan'}">${catInfo?.label||cmd.cat}</span>
+        ${cmd.tags.map(t=>`<span class="badge bg-${cmd.tagColor||'cyan'}">${t}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="section-title">Sintaxis</div>
+    <div class="syntax-box">${escHtml(cmd.syntax)}</div>
+
+    ${cmd.params.length ? `
+    <div class="section-title">Parámetros</div>
+    <table class="params-table">
+      <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+      <tbody>${cmd.params.map(([p,t,d])=>`<tr><td>${escHtml(p)}</td><td>${escHtml(t)}</td><td>${escHtml(d)}</td></tr>`).join('')}</tbody>
+    </table>` : ''}
+
+    ${cmd.examples.length ? `
+    <div class="section-title">Ejemplos</div>
+    <div class="examples-list">
+      ${cmd.examples.map((ex,i)=>`
+      <div class="example-block">
+        <div class="example-label">${escHtml(ex.label)}<button class="copy-btn" onclick="copyCode(this,'${id}_${i}')">Copiar</button></div>
+        <pre class="example-code" id="code_${id}_${i}">${escHtml(ex.code)}</pre>
+      </div>`).join('')}
+    </div>` : ''}
+  `;
+  // mobile: show detail panel full screen
+  const isMobile = window.innerWidth <= 768;
+  const view = document.getElementById('commands-view');
+  view.classList.add('detail-open');
+  const backBtn = document.getElementById('cmd-back-btn');
+  if (backBtn) backBtn.style.display = isMobile ? 'flex' : 'none';
+  detail.scrollTop = 0;
+}
+
+function closeCmdDetail() {
+  document.getElementById('commands-view').classList.remove('detail-open');
+  const backBtn = document.getElementById('cmd-back-btn');
+  if (backBtn) backBtn.style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════
+//  TASKS LIST
+// ══════════════════════════════════════════════════════
+function buildTasksList() {
+  const list = document.getElementById('tasks-list');
+  const groups = [...new Set(TASKS.map(t=>t.group))];
+  list.innerHTML = groups.map(grp => {
+    const tasks = TASKS.filter(t=>t.group===grp);
+    return `<div class="task-group-label">${grp}</div>` +
+      tasks.map(task=>`
+      <div class="task-item${currentTask===task.id?' active':''}" id="ti_${task.id}" onclick="selectTask('${task.id}')">
+        <span class="task-icon">${task.icon}</span>
+        <div class="task-info">
+          <div class="task-title">${task.title}</div>
+          <div class="task-sub">${task.subtitle}</div>
+        </div>
+        <span class="diff-badge diff-${task.diff}">${task.diff==='easy'?'Fácil':task.diff==='med'?'Medio':'Avanzado'}</span>
+      </div>`).join('');
+  }).join('');
+}
+
+function filterTasksList() {
+  TASKS.forEach(task => {
+    const el = document.getElementById('ti_'+task.id);
+    if (!el) return;
+    const match = !searchQuery || task.title.toLowerCase().includes(searchQuery) || task.subtitle.toLowerCase().includes(searchQuery) || task.group.toLowerCase().includes(searchQuery);
+    el.style.display = match ? '' : 'none';
+  });
+}
+
+function selectTask(id) {
+  currentTask = id;
+  document.querySelectorAll('.task-item').forEach(el=>el.classList.remove('active'));
+  const ti = document.getElementById('ti_'+id);
+  if (ti) ti.classList.add('active');
+  const task = TASKS.find(t=>t.id===id);
+  if (!task) return;
+  if (!completedSteps[id]) completedSteps[id] = new Set();
+
+  const panel = document.getElementById('tutorial-panel');
+  // mobile: show tutorial full screen
+  const isMobile2 = window.innerWidth <= 768;
+  document.getElementById('tasks-view').classList.add('detail-open');
+  const backBtn2 = document.getElementById('task-back-btn');
+  if (backBtn2) backBtn2.style.display = isMobile2 ? 'flex' : 'none';
+  panel.innerHTML = `
+    <div class="tut-header">
+      <div class="tut-title"><span class="tut-icon">${task.icon}</span>${task.title}</div>
+      <div class="tut-desc">${task.desc}</div>
+      <div class="tut-meta">
+        <span>⏱ ${task.time}</span>
+        <span>✅ ${task.steps.length} pasos</span>
+        <span>📋 ${task.prereqs}</span>
+      </div>
+    </div>
+    <div class="step-container" id="steps_${id}">
+      ${task.steps.map((step,i)=>renderStep(id,step,i,task.steps.length)).join('')}
+    </div>
+    <div class="tut-complete${completedSteps[id].size===task.steps.length?' show':''}" id="complete_${id}">
+      <h3>✅ ¡Tutorial completado!</h3>
+      <p>Has completado todos los pasos de "${task.title}".</p>
+    </div>
+  `;
+}
+
+function renderStep(taskId, step, idx, total) {
+  const done = completedSteps[taskId]?.has(idx);
+  return `
+  <div class="step${done?' completed':''}" id="step_${taskId}_${idx}">
+    <div class="step-left">
+      <div class="step-num">${done?'✓':(idx+1)}</div>
+      ${idx < total-1 ? '<div class="step-line"></div>' : ''}
+    </div>
+    <div class="step-body">
+      <div class="step-title">${step.title}</div>
+      <div class="step-desc">${step.desc}</div>
+      ${step.code ? `
+      <div class="step-code">
+        <div class="step-code-header">
+          <span class="step-code-label">PowerShell</span>
+          <button class="copy-btn" onclick="copyStepCode(this,'sc_${taskId}_${idx}')">Copiar</button>
+        </div>
+        <pre id="sc_${taskId}_${idx}">${escHtml(step.code)}</pre>
+      </div>` : ''}
+      ${step.note ? `<div class="step-note">ℹ️ ${step.note}</div>` : ''}
+      ${step.warning ? `<div class="step-warning">⚠️ ${step.warning}</div>` : ''}
+      <button class="step-check-btn" onclick="toggleStep('${taskId}',${idx},${TASKS.find(t=>t.id===taskId).steps.length})">
+        ${done?'✓ Completado':'Marcar como completado'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function toggleStep(taskId, idx, total) {
+  if (!completedSteps[taskId]) completedSteps[taskId] = new Set();
+  if (completedSteps[taskId].has(idx)) completedSteps[taskId].delete(idx);
+  else completedSteps[taskId].add(idx);
+
+  const task = TASKS.find(t=>t.id===taskId);
+  // Re-render just the steps container
+  document.getElementById('steps_'+taskId).innerHTML = task.steps.map((s,i)=>renderStep(taskId,s,i,total)).join('');
+  const comp = document.getElementById('complete_'+taskId);
+  if (comp) comp.classList.toggle('show', completedSteps[taskId].size === total);
+}
+
+function closeTaskDetail() {
+  document.getElementById('tasks-view').classList.remove('detail-open');
+  const backBtn2 = document.getElementById('task-back-btn');
+  if (backBtn2) backBtn2.style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════
+function escHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function copyCode(btn, codeId) {
+  const el = document.getElementById('code_'+codeId);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(()=>{
+    btn.textContent = '✓';
+    setTimeout(()=>btn.textContent='Copiar',1500);
+  });
+}
+
+function copyStepCode(btn, codeId) {
+  const el = document.getElementById(codeId);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(()=>{
+    btn.textContent = '✓';
+    setTimeout(()=>btn.textContent='Copiar',1500);
+  });
+}
+
+// Start
+init();
+</script>
+</body>
+</html>
