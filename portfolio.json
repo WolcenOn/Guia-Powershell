@@ -1,0 +1,10 @@
+{
+  "categoria": "Documentación",
+  "icono": "📄",
+  "etiquetas": ["powershell", "windows", "guía", "comandos", "terminal"],
+  "descripcion": "Guía práctica de PowerShell y comandos para administración o aprendizaje técnico.",
+  "demo": "",
+  "destacado": false,
+  "orden": 31,
+  "ocultar": false
+}
